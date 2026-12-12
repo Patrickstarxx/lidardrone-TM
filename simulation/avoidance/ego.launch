@@ -1,0 +1,49 @@
+<launch>
+  <group ns="delivery_sim">
+    <node pkg="ego_planner" type="ego_planner_node" name="ego" required="true" output="screen">
+      <remap from="~odom_world" to="truth"/>
+      <remap from="~grid_map/odom" to="truth"/>
+      <remap from="~grid_map/cloud" to="obstacle"/>
+      <remap from="/offb_target_pos/target_pos" to="goal"/>
+      <rosparam>
+        fsm: {flight_type: 4, thresh_replan_time: 1.0, thresh_no_replan_meter: 1.0,
+              planning_horizon: 8.0, planning_horizen_time: 3.0, emergency_time: 1.0,
+              realworld_experiment: false, fail_safe: true, waypoint_num: 0}
+        grid_map:
+          resolution: 0.1
+          map_size_x: 20.0
+          map_size_y: 12.0
+          map_size_z: 6.0
+          local_update_range_x: 7.0
+          local_update_range_y: 5.0
+          local_update_range_z: 5.0
+          obstacles_inflation: 0.59
+          local_map_margin: 10
+          ground_height: -0.01
+          pose_type: 1
+          frame_id: world
+          visualization_truncate_height: 4.5
+          virtual_ceil_height: 4.5
+          p_hit: 0.65
+          p_miss: 0.35
+          p_min: 0.12
+          p_max: 0.90
+          p_occ: 0.80
+          skip_pixel: 2
+          min_ray_length: 0.1
+          max_ray_length: 7.0
+        manager: {max_vel: 0.85, max_acc: 1.5, max_jerk: 4.0, control_points_distance: 0.4,
+                  feasibility_tolerance: 0.05, planning_horizon: 8.0, use_distinctive_trajs: false, drone_id: 0}
+        optimization: {lambda_smooth: 1.0, lambda_collision: 0.5, lambda_feasibility: 0.1,
+                       lambda_fitness: 1.0, dist0: 0.5, swarm_clearance: 0.5, max_vel: 0.85, max_acc: 1.5}
+        bspline: {limit_vel: 0.85, limit_acc: 1.5, limit_ratio: 1.1}
+        prediction: {obj_num: 0, lambda: 1.0, predict_rate: 1.0}
+      </rosparam>
+    </node>
+    <node pkg="ego_planner" type="traj_server" name="trajectory" required="true" output="screen">
+      <remap from="~planning/bspline" to="ego/planning/bspline"/>
+      <remap from="/position_cmd" to="planned"/>
+      <param name="traj_server/time_forward" value="1.0"/>
+    </node>
+  </group>
+</launch>

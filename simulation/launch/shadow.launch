@@ -1,0 +1,7 @@
+<launch>
+  <group>
+    <remap from="/tf" to="/delivery_sim/lio/tf"/>
+    <remap from="/tf_static" to="/delivery_sim/lio/tf_static"/>
+    <include file="$(dirname)/../sensors/iris.launch"/>
+  </group>
+</launch>

@@ -92,6 +92,10 @@
 
   ## make sure the livox_lidar_sdk_static library is installed
   find_library(LIVOX_LIDAR_SDK_LIBRARY  liblivox_lidar_sdk_static.a    /usr/local/lib)
+  find_path(LIVOX_LIDAR_SDK_INCLUDE_DIR livox_lidar_api.h)
+  if(NOT LIVOX_LIDAR_SDK_INCLUDE_DIR OR NOT LIVOX_LIDAR_SDK_LIBRARY)
+    message(FATAL_ERROR "Livox SDK2 missing. See README.md for build_ros1.sh")
+  endif()
 
   ## PCL library
   link_directories(${PCL_LIBRARY_DIRS})
@@ -146,6 +150,7 @@
   #---------------------------------------------------------------------------------------
   target_include_directories(${PROJECT_NAME}_node
     PUBLIC
+    ${LIVOX_LIDAR_SDK_INCLUDE_DIR}
     ${catkin_INCLUDE_DIRS}
     ${PCL_INCLUDE_DIRS}
     ${APR_INCLUDE_DIRS}

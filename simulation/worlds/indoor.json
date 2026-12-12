@@ -1,0 +1,25 @@
+{
+  "world_file": "indoor.world",
+  "frame": "world",
+  "axes": "ENU",
+  "origin_m": [0,0,0],
+  "spawn_xyz_m": [0,0,0.2],
+  "spawn_yaw_rad": 0,
+  "start_xyz_m": [0,0,1.5],
+  "goal_xyz_m": [9,0,1.5],
+  "seed": 42,
+  "wind_m_s": [0,0,0],
+  "gravity_m_s2": [0,0,-9.81],
+  "step_s": 0.004,
+  "floor": {"name":"floor", "center_m":[4.5,0,-0.1], "size_m":[13,8,0.2]},
+  "obstacles": [
+    {"name":"west_wall", "center_m":[-1.9,0,2], "size_m":[0.2,8,4]},
+    {"name":"east_wall", "center_m":[10.9,0,2], "size_m":[0.2,8,4]},
+    {"name":"north_wall", "center_m":[4.5,3.9,2], "size_m":[12.6,0.2,4]},
+    {"name":"south_wall", "center_m":[4.5,-3.9,2], "size_m":[12.6,0.2,4]},
+    {"name":"parcel_block", "center_m":[2.5,-1.5,2], "size_m":[0.4,4.6,4]},
+    {"name":"partition", "center_m":[6.5,1.5,2], "size_m":[0.4,4.6,4]}
+  ],
+  "clearance_probe_radius_m": 0.6,
+  "geometry_probe_bends_m": [[1,2,1.5],[4.5,2,1.5],[4.5,-2,1.5],[8,-2,1.5]]
+}

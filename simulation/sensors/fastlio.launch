@@ -1,0 +1,27 @@
+<launch>
+  <!-- Only for a fresh private master. Upstream uses a public NodeHandle. -->
+  <rosparam>
+    common:
+      lid_topic: /delivery_sim/sensors/timed
+      imu_topic: /delivery_sim/sensors/imu
+      time_sync_en: false
+      time_offset_lidar_to_imu: 0.0
+    preprocess: {lidar_type: 2, scan_line: 33, scan_rate: 10, timestamp_unit: 0, blind: 0.1}
+    mapping:
+      extrinsic_est_en: false
+      extrinsic_T: [0.0, 0.0, 0.0]
+      extrinsic_R: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+      det_range: 20.0
+      fov_degree: 360.0
+    feature_extract_enable: false
+    point_filter_num: 1
+    filter_size_surf: 0.25
+    filter_size_map: 0.25
+    publish: {path_en: false, scan_publish_en: true, dense_publish_en: true, scan_bodyframe_pub_en: false}
+    pcd_save: {pcd_save_en: false}
+  </rosparam>
+  <node pkg="fast_lio" type="fastlio_mapping" name="sensor_lio" required="true" output="screen">
+    <remap from="/Odometry" to="/delivery_sim/lio/odom"/>
+    <remap from="/cloud_registered" to="/delivery_sim/lio/cloud"/>
+  </node>
+</launch>

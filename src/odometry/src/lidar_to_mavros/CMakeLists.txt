@@ -33,7 +33,7 @@ catkin_package(
 # INCLUDE_DIRS include
 LIBRARIES lidar_to_mavros
 CATKIN_DEPENDS roscpp nav_msgs geometry_msgs
-DEPENDS Eigen3
+DEPENDS EIGEN3
 )
 
 ###########

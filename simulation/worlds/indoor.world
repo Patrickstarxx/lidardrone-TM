@@ -1,0 +1,215 @@
+<sdf version="1.6">
+  <world name="default">
+    <gravity>0 0 -9.81</gravity>
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.004</max_step_size>
+      <real_time_update_rate>250.0</real_time_update_rate>
+    </physics>
+    <light name="sun" type="directional">
+      <direction>0.3 -0.4 -1</direction>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <pose>4.5 0 -0.1 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>13 8 0.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>13 8 0.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.53 0.58 0.6 1</ambient>
+            <diffuse>0.53 0.58 0.6 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="west_wall">
+      <static>true</static>
+      <pose>-1.9 0 2 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.2 8 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.2 8 4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.25 0.38 0.48 1</ambient>
+            <diffuse>0.25 0.38 0.48 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="east_wall">
+      <static>true</static>
+      <pose>10.9 0 2 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.2 8 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.2 8 4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.25 0.38 0.48 1</ambient>
+            <diffuse>0.25 0.38 0.48 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="north_wall">
+      <static>true</static>
+      <pose>4.5 3.9 2 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>12.6 0.2 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>12.6 0.2 4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.25 0.38 0.48 1</ambient>
+            <diffuse>0.25 0.38 0.48 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="south_wall">
+      <static>true</static>
+      <pose>4.5 -3.9 2 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>12.6 0.2 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>12.6 0.2 4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.25 0.38 0.48 1</ambient>
+            <diffuse>0.25 0.38 0.48 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="parcel_block">
+      <static>true</static>
+      <pose>2.5 -1.5 2 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 4.6 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 4.6 4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.91 0.35 0.08 1</ambient>
+            <diffuse>0.91 0.35 0.08 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="partition">
+      <static>true</static>
+      <pose>6.5 1.5 2 0 0 0</pose>
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 4.6 4</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 4.6 4</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.91 0.35 0.08 1</ambient>
+            <diffuse>0.91 0.35 0.08 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="spawn_pad">
+      <static>true</static>
+      <pose>0 0 0.005 0 0 0</pose>
+      <link name="body">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1 1 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.35 1 1</ambient>
+            <diffuse>0.05 0.35 1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="delivery_pad">
+      <static>true</static>
+      <pose>9 0 0.005 0 0 0</pose>
+      <link name="body">
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1 1 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.85 0.32 1</ambient>
+            <diffuse>0.05 0.85 0.32 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

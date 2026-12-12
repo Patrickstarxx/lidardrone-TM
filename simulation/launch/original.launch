@@ -1,0 +1,29 @@
+<launch>
+  <rosparam param="/waypoints">
+    - header: {frame_id: world}
+      pose:
+        position: {x: 6.0, y: 0.0, z: 1.5}
+        orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+    - header: {frame_id: invalid}
+      pose:
+        position: {x: 0.0, y: 0.0, z: 1.5}
+        orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+  </rosparam>
+  <group ns="delivery_sim">
+    <node pkg="controller" type="offb_NAV" name="offb_NAV" required="true"
+          launch-prefix="python3 -B $(dirname)/../adapters/tty_input.py">
+      <remap from="mavros/local_position/pose" to="truth_pose"/>
+      <remap from="mavros/local_position/velocity" to="truth_velocity"/>
+      <remap from="/offb_target_pos/target_pos" to="goal"/>
+      <remap from="/nav_waypoint/wypt_type" to="nav_mode"/>
+      <remap from="/mavros/setpoint_raw/local" to="unused_dispatcher_raw"/>
+    </node>
+    <node pkg="controller" type="cxr_egoctrl_v1" name="cxr_egoctrl_v1" required="true">
+      <remap from="/mavros/state" to="mavros/state"/>
+      <remap from="/mavros/local_position/odom" to="truth"/>
+      <remap from="/position_cmd" to="planned"/>
+      <remap from="/nav_waypoint/wypt_type" to="nav_mode"/>
+      <remap from="/mavros/setpoint_raw/local" to="mavros/setpoint_raw/local"/>
+    </node>
+  </group>
+</launch>

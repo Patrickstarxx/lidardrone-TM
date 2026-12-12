@@ -1,0 +1,50 @@
+<!-- Insert sensor children under one FLU link at the common sensor origin. -->
+<sensors>
+  <sensor type="ray" name="delivery_ray">
+    <always_on>true</always_on>
+    <update_rate>10</update_rate>
+    <ray>
+      <scan>
+        <horizontal>
+          <samples>360</samples><resolution>1</resolution>
+          <min_angle>-3.141592654</min_angle><max_angle>3.124139361</max_angle>
+        </horizontal>
+        <vertical>
+          <samples>33</samples><resolution>1</resolution>
+          <min_angle>-0.261799388</min_angle><max_angle>0.261799388</max_angle>
+        </vertical>
+      </scan>
+      <range><min>0.1</min><max>20</max><resolution>0.01</resolution></range>
+    </ray>
+    <plugin name="delivery_ray_ros" filename="libgazebo_ros_block_laser.so">
+      <robotNamespace>/delivery_sim/sensors</robotNamespace>
+      <topicName>raw/cloud</topicName><frameName>lidar_link</frameName>
+      <gaussianNoise>0</gaussianNoise>
+    </plugin>
+  </sensor>
+  <sensor type="imu" name="delivery_imu">
+    <always_on>true</always_on>
+    <update_rate>200</update_rate>
+    <plugin name="delivery_imu_ros" filename="libgazebo_ros_imu_sensor.so">
+      <robotNamespace>/delivery_sim/sensors</robotNamespace>
+      <topicName>raw/imu</topicName><frameName>imu_link</frameName>
+      <updateRateHZ>200</updateRateHZ>
+      <initialOrientationAsReference>false</initialOrientationAsReference>
+      <gaussianNoise>0</gaussianNoise>
+    </plugin>
+  </sensor>
+  <sensor type="camera" name="delivery_camera">
+    <pose>0 0 0 0 1.570796327 0</pose>
+    <always_on>true</always_on><update_rate>10</update_rate>
+    <camera>
+      <horizontal_fov>1.2</horizontal_fov>
+      <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+      <clip><near>0.05</near><far>30</far></clip>
+    </camera>
+    <plugin name="delivery_camera_ros" filename="libgazebo_ros_camera.so">
+      <robotNamespace>/delivery_sim/sensors</robotNamespace>
+      <cameraName>raw/camera</cameraName><frameName>camera_optical_frame</frameName>
+      <imageTopicName>image_raw</imageTopicName><cameraInfoTopicName>camera_info</cameraInfoTopicName>
+    </plugin>
+  </sensor>
+</sensors>

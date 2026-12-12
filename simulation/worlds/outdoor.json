@@ -1,0 +1,23 @@
+{
+  "world_file": "outdoor.world",
+  "frame": "world",
+  "axes": "ENU",
+  "origin_m": [0,0,0],
+  "spawn_xyz_m": [0,0,0.2],
+  "spawn_yaw_rad": 0,
+  "start_xyz_m": [0,0,1.5],
+  "goal_xyz_m": [24,0,1.5],
+  "seed": 42,
+  "wind_m_s": [0,0,0],
+  "gravity_m_s2": [0,0,-9.81],
+  "step_s": 0.004,
+  "floor": {"name":"floor", "center_m":[12,0,-0.1], "size_m":[40,28,0.2]},
+  "obstacles": [
+    {"name":"parcel_block", "center_m":[7,1,2], "size_m":[2,4,4]},
+    {"name":"depot", "center_m":[16,-2,3], "size_m":[4,6,6]},
+    {"name":"shed", "center_m":[12,7,2], "size_m":[6,3,4]},
+    {"name":"kiosk", "center_m":[22,6,1.5], "size_m":[2,2,3]}
+  ],
+  "clearance_probe_radius_m": 0.6,
+  "geometry_probe_bends_m": [[5,-3,1.5],[9,-3,1.5],[13,3,1.5],[20,3,1.5]]
+}

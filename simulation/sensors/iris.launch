@@ -1,0 +1,8 @@
+<launch>
+  <include file="$(dirname)/fastlio.launch"/>
+  <rosparam param="/mapping/extrinsic_T">[0.05, 0.0, 0.28]</rosparam>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="iris_imu_tf"
+        args="0 0 0.02 0 0 0 1 base_link imu_link" required="true"/>
+  <node pkg="tf2_ros" type="static_transform_publisher" name="iris_lidar_tf"
+        args="0.05 0 0.30 0 0 0 1 base_link lidar_link" required="true"/>
+</launch>

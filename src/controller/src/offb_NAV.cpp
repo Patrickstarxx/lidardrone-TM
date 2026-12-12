@@ -34,7 +34,7 @@ int num_cnt_=0;
 int test_=5;
 bool takeoff_done=false;
 bool cam_target_reached=false;
-bool is_target_hit = false;
+bool delivery_robot_arrived = false;
 static ros::Time last_cam_time;
 
 char ids[10];//储存aruco目标ID
@@ -282,15 +282,15 @@ void cam_target_multi_cb(const msg::ArucoMarkerArray::ConstPtr& msg)
         //ROS_INFO_STREAM("ID 44 x"<<marker_map[44].x<<" y"<<marker_map[44].y);
 
     }
-	if(!is_target_hit && takeoff_done && any_new)
+	if(!delivery_robot_arrived && takeoff_done && any_new)
     {
         NWTS.nav_waypoint_type_switch = NWTS.NAV_WYPT_CAM;
     }
     last_cam_time = ros::Time::now();
 }
-void is_target_hit_cb(const std_msgs::Bool::ConstPtr& msg)
+void delivery_robot_arrived_cb(const std_msgs::Bool::ConstPtr& msg)
 {
-	is_target_hit = msg->data;//机器狗返回目标抵达状态：抵达true/false
+	delivery_robot_arrived = msg->data;//地面配送机器人到达反馈：true 表示已到达
 }
 int main(int argc, char **argv)
 {   
@@ -323,8 +323,8 @@ int main(int argc, char **argv)
             ("mavros/set_mode");
 	// 订阅摄像头多个目标
 	ros::Subscriber cam_target_multi_sub = nh.subscribe("/aruco_detection/markers", 10, cam_target_multi_cb);		
-	// 订阅目标打击状态
-	ros::Subscriber is_target_hit_sub = nh.subscribe("/target_hit", 1, is_target_hit_cb);	
+	// 订阅地面配送机器人到达反馈
+	ros::Subscriber delivery_robot_arrived_sub = nh.subscribe("/delivery/robot_arrived", 1, delivery_robot_arrived_cb);
 	////////////////************订阅rviz 2D_NAV_GOAL的目标点******************//////////////////////////////////////////
 	ros::Subscriber rviz_goal_sub = nh.subscribe("/move_base_simple/goal", 1, rviz_goal_cb);
 	////////////////************订阅rviz 2D_NAV_GOAL的目标点******************//////////////////////////////////////////
@@ -424,13 +424,7 @@ int main(int argc, char **argv)
 					}
 				}
 				NWTS.nav_waypoint_type_switch = NWTS.NAV_WYPT_PRESET;
-				//if(is_target_hit==true)
-/* 				if(goalmanulreached==true)
-				{
-					ROS_INFO("target hit");
-					is_target_hit=true;//调试
-					NWTS.nav_waypoint_type_switch = NWTS.NAV_WYPT_PRESET;
-				}
+/*
 				if ((ros::Time::now() - last_cam_time).toSec() > 0.5) 
 				{ // 0.5秒无数据视为丢失
 					NWTS.nav_waypoint_type_switch = NWTS.NAV_WYPT_PRESET;
