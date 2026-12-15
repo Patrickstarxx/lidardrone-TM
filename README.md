@@ -31,3 +31,19 @@ bash build_ros1.sh
 独立工具链和通信检查见 [simulation/README.md](simulation/README.md)。
 
 在已按上述仿真说明构建 PX4 v1.15.2 和 Gazebo Classic 11.15.1 的主机上，从仓库根目录运行 `bash simulation/check_sitl.sh`。另需 Git、util-linux（允许非特权用户创建用户、网络和 PID 命名空间）、iproute2、MAVROS 和 mavros_extras 1.20.1、libmavconn 1.20.1、MAVLink 2025.5.5、GeographicLib 1.50.1 和 EGM96-5 数据。该检查可独立于上面的 catkin 构建运行。通过条件是输出 `PASS`、`connected=True`、`armed=False` 和有限的本地位姿，进程退出码为 0。检查仅覆盖隔离仿真通信，不覆盖任务控制和避障。
+
+### 工业园区 v1.1（可选）
+
+工业园区是独立的 Gazebo Classic 11 场景，不替换现有默认场景。已纳入仓库，无需重新下载或解包。从仓库根目录执行：
+
+```bash
+cd simulation/industrial_park
+sha256sum -c SHA256SUMS
+./run.sh check
+./run.sh verify
+./run.sh gui       # 可选，需要本机图形会话
+```
+
+上述入口只检查或预览静态场景，不启动 ROS 或 PX4。NUC 本机使用 Gazebo Classic 11.15.1：`check` 和 `verify` 均以 0 退出，11 处净空、16 个静态对象、25 个雷达测点、4 处物理接触通过，GUI 预览已核验。随包[场景说明](simulation/industrial_park/README.md)及[验收基线](simulation/industrial_park/VALIDATION.md)保留原始云端测试记录；它们不是本机飞行验收。
+
+园区七航点实验见[仿真入口与依赖](simulation/waypoint_flight/README.md)和[实验检查点](simulation/waypoint_flight/PARK_CHECKPOINT.md)。上一趟重试收到前六个到点信号，第七点尚未确认。下一步只验证系统能否跑通，不做导航或定位精度验收；异常优先查相关源码和日志。所有结果仅限 Gazebo/PX4 SITL，不代表实机验证。
