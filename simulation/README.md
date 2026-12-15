@@ -16,3 +16,5 @@ bash simulation/check_sitl.sh
 ## 第 2 步 · 单机定障绕行
 
 详见 [闭环复现、指标与日志](avoidance/README.md)。从仓库根运行 `bash simulation/run_avoidance.sh`。仅在独立命名空间中解锁模拟器。原有 `bash simulation/check_sitl.sh` 仍执行不解锁的通信检查。
+
+可选独立模块见 [Lite3 四足站立仿真与验收](quadruped_lite3/README.md)。
