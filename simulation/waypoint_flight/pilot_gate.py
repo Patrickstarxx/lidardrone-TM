@@ -167,6 +167,23 @@ class Monitor:
                 return 'waiting for continuous standby setpoints'
             return ''
 
+    def wait_standby_heartbeat(self, deadline):
+        # Avoid requesting the mode just as the previous mode's heartbeat is
+        # recorded. Keep the full graph, FCU and standby checks after this wait.
+        with self.lock:
+            previous = self.latest[STATE][1]
+        while time.monotonic() < deadline:
+            with self.lock:
+                self.guard()
+                received, state = self.latest[STATE]
+                if state is not previous:
+                    require(state.connected and not state.armed and not self.entered,
+                            'unexpected state before OFFBOARD request')
+                    self.log('standby_heartbeat', received_s=received, mode=state.mode, armed=state.armed)
+                    return
+            time.sleep(.01)
+        raise RuntimeError('timeout waiting for MAVROS standby heartbeat')
+
     def wait_ready(self):
         deadline = time.monotonic()+104
         last = None
@@ -176,6 +193,8 @@ class Monitor:
                 problems, status = native('waiting')
                 why = ', '.join(problems)
                 if not problems:
+                    if self.action == '--script-start' and Path('live/gui.enabled').is_file():
+                        self.wait_standby_heartbeat(deadline)
                     graph('ready', self.action)
                     problems, status = native('ready')
                     why = ', '.join(problems) or self.inputs_ready()

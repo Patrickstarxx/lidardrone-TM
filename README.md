@@ -46,4 +46,4 @@ sha256sum -c SHA256SUMS
 
 上述入口只检查或预览静态场景，不启动 ROS 或 PX4。NUC 本机使用 Gazebo Classic 11.15.1：`check` 和 `verify` 均以 0 退出，11 处净空、16 个静态对象、25 个雷达测点、4 处物理接触通过，GUI 预览已核验。随包[场景说明](simulation/industrial_park/README.md)及[验收基线](simulation/industrial_park/VALIDATION.md)保留原始云端测试记录；它们不是本机飞行验收。
 
-园区七航点实验见[仿真入口与依赖](simulation/waypoint_flight/README.md)和[实验检查点](simulation/waypoint_flight/PARK_CHECKPOINT.md)。上一趟重试收到前六个到点信号，第七点尚未确认。下一步只验证系统能否跑通，不做导航或定位精度验收；异常优先查相关源码和日志。所有结果仅限 Gazebo/PX4 SITL，不代表实机验证。
+园区七航点实验见[手动复现步骤与命令](simulation/waypoint_flight/README.md#手动复现工业园区七航点f05)和[历史实验检查点](simulation/waypoint_flight/PARK_CHECKPOINT.md)。2026-12-15，NUC 上两次已有的园区试飞均完成七个航点。第三段复盘确认绕行和下降已出现在 EGO 重规划轨迹中，跟踪器随后执行；本轮复盘未重飞、未改代码。结果仅说明原控制链在 Gazebo/PX4 SITL 中跑通，不包含定位精度、Lite3 联动或实机验收。

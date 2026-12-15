@@ -23,9 +23,9 @@ python3 -B simulation/sensors/score.py /tmp/delivery-lio.jRTqjvx7/measurements.b
 
 ## 输入和时间模型
 
-motion_world.py 将 sensors.xml 的 CPU block_laser 调为 20 Hz、180×33、水平一周、垂直 ±25°，量程 0.1–20 m，保留 (0.101,19.99) m。Gazebo 每次输出整帧快照。timed.py 取第一帧 y<0 半圈和下一帧 y≥0 半圈，保留各自测得的 XYZ。两次曝光间隔须在 45–55 ms 内，缺失或空扇区不补点。header 为第一帧仿真时间，前半 time=0，后半为两个原始时间戳的实测差（float32 秒）。每约 100 ms 产生一帧，实际覆盖约 50 ms。两次曝光间存在真实的仿真运动，扇区内无滚动扫描。只验证插件报告的采样时刻，没有独立测量内部渲染延迟。
+motion_world.py 将 sensors.xml 的 CPU block_laser 调为 20 Hz、180×33、水平一周、垂直 −7° 至 +52°，量程 0.1–20 m，保留 (0.101,19.99) m。Gazebo 每次输出整帧快照。timed.py 取第一帧 y<0 半圈和下一帧 y≥0 半圈，保留各自测得的 XYZ。两次曝光间隔须在 45–55 ms 内，缺失或空扇区不补点。header 为第一帧仿真时间，前半 time=0，后半为两个原始时间戳的实测差（float32 秒）。每约 100 ms 产生一帧，实际覆盖约 50 ms。两次曝光间存在真实的仿真运动，扇区内无滚动扫描。只验证插件报告的采样时刻，没有独立测量内部渲染延迟。
 
-采用 FAST_LIO/src/preprocess.h 和 preprocess.cpp 的类型 2 字段约定。XYZ、intensity、time 为 float32，ring 为 uint16。当前插件仅输出未命名的全零通道，intensity=0 表示无反射率测量。ring 为按俯仰角最近邻划分的 0–32 行，非硬件线号。feature_extract_enable=false，point_filter_num=1，timestamp_unit=0。末点 time>0，避免 Velodyne 分支在缺时间时按方位角推算。类型 3 另需 t 等字段。原 MID-360 类型 1 需要真实的 CustomMsg 线号、标签及纳秒偏移，详见 [原始接口](README.md)。本实验没有模拟 MID-360 或真实旋转式雷达，不能用于评价其逐点去畸变。
+采用 FAST_LIO/src/preprocess.h 和 preprocess.cpp 的类型 2 字段约定。XYZ、intensity、time 为 float32，ring 为 uint16。当前插件仅输出未命名的全零通道，intensity=0 表示无反射率测量。`motion_world.py` 与 `timed.py` 共用 `mid360.py` 的 33 行角度。第 i 行俯仰角为 −7° + i × (59°/32)，i 从 0 到 32。ring 为按俯仰角最近邻确定的仿真行号，水平线最近的是第 4 行（+0.375°）。feature_extract_enable=false，point_filter_num=1，timestamp_unit=0。末点 time>0，避免 Velodyne 分支在缺时间时按方位角推算。类型 3 另需 t 等字段。原 MID-360 类型 1 需要真实的 CustomMsg 线号、标签及纳秒偏移，详见 [原始接口](README.md)。仿真只采用 MID-360 的标称垂直视场，未复现其扫描图案或硬件线号，不能用于评价其逐点去畸变。
 
 ## 给 D 的启动契约
 
@@ -45,7 +45,9 @@ IMU 姿态清除并标记不可用，只保留角速度和比力。雷达和 IMU
 
 台架在 (0,0,1.5) m 起步，无重力下落，质量 1 kg。3、5、6、8 s 分别施加 +X、−X、+Y、−Y 的 0.75 s 力，幅值 0.8、0.8、0.6、0.6 N。世界和初始机体系同向。离线按里程计时刻线性插值真值，仅平移首样本原点，不拟合比例、时间或旋转。位置对齐公式为 p_lio(t) − p_lio(t0) + p_truth(t0)。该真值平移只供评估。D 后续需用独立已知初始位姿、真实挂载和唯一 TF 链转换位姿与注册云，不能直接改 frame_id 或用真值做估计输入。未验证原节点 twist、协方差或完整动态 TF。
 
-## 本台架的诊断阈值与结果
+## 本台架的历史诊断阈值与结果
+
+以下记录来自原 ±25° 运动模板。改用新视场后未重跑这些台架评分，它们不参与航点飞行验收。
 
 以下阈值是本次短程试验选择的工程检查，未经项目验收确认。真值终点 Δx>1 m、Δy>0.75 m，3–8.75 s 三维位置 RMSE ≤0.10 m，全程峰值 ≤0.20 m，终点误差 ≤0.10 m，9 s 后相对首个静止样本最大漂移 ≤0.05 m。
 

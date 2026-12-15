@@ -28,6 +28,25 @@ def isolate():
         guard((proc/'exe').resolve() == Path(os.environ[var+'_EXE']).resolve(), var+' unavailable')
 
 
+def confirm_offboard(outcome):
+    import re
+    import subprocess
+    for topic in ('vehicle_local_position','estimator_status_flags','vehicle_status'):
+        text=subprocess.check_output([os.environ['EV_LISTENER'],topic],cwd='sitl',timeout=1,text=True)
+        Path(topic+'.prearm').write_text(text)
+        values=dict(re.findall(r'^\s*(\w+):\s*(\S+)',text,re.M))
+        if topic=='vehicle_local_position':
+            guard(all(values[k]=='True' for k in ('xy_valid','z_valid','v_xy_valid','v_z_valid')),topic)
+        elif topic=='estimator_status_flags':
+            guard(all(values[k]=='True' for k in ('cs_yaw_align','cs_ev_pos','cs_ev_hgt','cs_baro_hgt'))
+                  and all(values[k]=='False' for k in ('cs_gps','cs_gps_hgt','cs_gps_yaw')),topic)
+        else:
+            guard(values['nav_state']=='14' and values['arming_state']=='1'
+                  and values['pre_flight_checks_pass']=='True' and values['failsafe']=='False'
+                  and -.05<rospy.get_time()-int(values['timestamp'])*1e-6<.6,'OFFBOARD commander admission')
+            outcome['native_offboard_preflight_s']=int(values['timestamp'])*1e-6
+
+
 def request(latest, fresh, outcome):
     """The observer starts this worker after graph validation, keeping truth updates live."""
     try:
@@ -60,10 +79,18 @@ def request(latest, fresh, outcome):
                 outcome['requests'].append(dict(sim_s=rospy.get_time(),mode_sent=sent))
                 print('OFFBOARD mode_sent', sent, flush=True)
             elif sent:
+                if os.environ.get('D_NOGNSS')=='1':
+                    confirm_offboard(outcome)
+                    isolate()
+                    current=latest['mavros/state'][1]
+                    guard(current.connected and not current.armed and current.mode=='OFFBOARD'
+                          and fresh('mavros/setpoint_raw/local',.25) and not Path('freeze.json').exists(),'lost readiness')
                 response=arm(True)
                 accepted=response.success and response.result==0
                 outcome['requests'].append(dict(sim_s=rospy.get_time(),observed_mode=state.mode,
                                                 arm_success=response.success,result=response.result))
+                if os.environ.get('D_NOGNSS')=='1':
+                    guard(accepted,'normal request rejected')
                 print('arm success/result',response.success,response.result,flush=True)
         raise RuntimeError('operator request or state confirmation timed out')
     except Exception as exc:

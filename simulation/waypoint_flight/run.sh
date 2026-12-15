@@ -13,6 +13,8 @@ if [[ ${1-} != --inside ]]; then
     height=ev
     park=''
     full_window=0
+    view=0
+    view_env=()
     if [[ ${1-} == --seven ]]; then
         route_count=7
         route_arg='--seven '
@@ -34,11 +36,25 @@ if [[ ${1-} != --inside ]]; then
             fi
         fi
     fi
+    if [[ ${1-} == --gui ]]; then
+        [[ $park == --park && $height == ev && $full_window == 1 ]] ||
+            { echo 'The live view is for --seven --park --full-window only.' >&2; exit 2; }
+        [[ ${DISPLAY-} =~ ^:([0-9]+)(\.0)?$ ]] || { echo 'A local X11 display is required.' >&2; exit 2; }
+        number=${BASH_REMATCH[1]}
+        auth=$(realpath "${XAUTHORITY:-$HOME/.Xauthority}")
+        [[ -S /tmp/.X11-unix/X$number && -f $auth && -r $auth && -O $auth && $auth != /tmp/* ]]
+        xdpyinfo >/dev/null
+        view_env=("VIEW_DISPLAY=:$number" "VIEW_AUTH=$auth")
+        view=1
+        route_arg+='--gui '
+        shift
+    fi
     case "$#:$*" in
         0:|1:--check) ;;
         1:--script-start) action=--script-start ;;
         *) echo "Usage: bash simulation/waypoint_flight/run.sh [--seven [HEIGHT] [PARK [--full-window]]] [--check|--script-start]" >&2
            echo "HEIGHT: --baro, --baro-ref, --baro-delayed, --baro-ref-delayed. PARK: --park, --park-native, --park-quick200." >&2
+           echo 'F05 live view: --seven --park --full-window --gui [--check|--script-start]' >&2
            exit 2 ;;
     esac
     [[ $UID != 0 ]] || { echo 'Start as a regular user.' >&2; exit 2; }
@@ -95,13 +111,17 @@ if [[ ${1-} != --inside ]]; then
     if [[ -n $park ]]; then
         sha256sum "$sim"/industrial_park/{SHA256SUMS,industrial_park.world,tools/check.py} >> sources.sha256
     fi
+    if (( view )); then
+        sha256sum "$here"/live_view/{build.sh,park_view.cc,window.cc,observe.py} >>sources.sha256
+        bash "$here/live_view/build.sh" >view-build.log 2>&1
+    fi
     rc=0
     run_timeout=345
     if [[ $route_count == 7 ]]; then run_timeout=555; fi
     if (( full_window )); then run_timeout=835; fi
     timeout -k 6 "$run_timeout" env -i PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin LANG=C.UTF-8 \
         HOME="$run" EGO_WS="$ws" PX4_DIR="$px" OVERLAY="$overlay" PYTHONDONTWRITEBYTECODE=1 \
-        unshare --user --map-root-user --net --pid --mount --propagation private --fork --mount-proc --kill-child \
+        "${view_env[@]}" unshare --user --map-root-user --net --pid --mount --propagation private --fork --mount-proc --kill-child \
         bash "$self" --inside "$run" "$action" </dev/null || rc=$?
     echo "namespace_exit=$rc" | tee exit.log
     sha256sum -c sources.sha256 >unchanged.log || rc=1
@@ -131,11 +151,33 @@ ip link set lo up
 ip -br address >links
 # The PX4 command socket and lock are under /tmp. Never use the host's copy.
 mkdir .pin
+if [[ -f live/gui.enabled ]]; then
+    [[ $VIEW_DISPLAY =~ ^:[0-9]+$ && -r $VIEW_AUTH && $(cat park-profile.txt) == industrial_park-1.1 &&
+       $(cat height-profile.txt) == ev && $(cat park-wall-seconds.txt) == 600 ]]
+    sha256sum -c live/view.sha256 >live/verified.log
+    x_socket=/tmp/.X11-unix/X${VIEW_DISPLAY#:}
+    touch .pin/socket
+    mount -n --bind "$x_socket" .pin/socket
+fi
 mount -n --bind "$ws" .pin
 mount -n -t tmpfs -o mode=1777 tmpfs /tmp
 mkdir -p "$ws"
 mount -n --bind .pin "$ws"
 umount -n .pin
+if [[ -f live/gui.enabled ]]; then
+    mkdir -p /tmp/.X11-unix
+    touch "$x_socket"
+    mount -n --bind .pin/socket "$x_socket"
+    umount -n .pin/socket
+    rm .pin/socket
+    [[ -S $x_socket ]]
+    # Pass display access only to the client and the window observer.
+    mkdir -m 700 /tmp/park-runtime /tmp/park-cache
+    viewer=("DISPLAY=$VIEW_DISPLAY" "XAUTHORITY=$VIEW_AUTH" "QT_X11_NO_MITSHM=1"
+            "XDG_RUNTIME_DIR=/tmp/park-runtime" "XDG_CACHE_HOME=/tmp/park-cache")
+    unset VIEW_DISPLAY VIEW_AUTH
+    env "${viewer[@]}" xdpyinfo >live/display.log
+fi
 # No host serial ports, USB devices or PTYs in the child namespace.
 for i in null zero random urandom full tty; do touch ".pin/$i"; mount -n --bind "/dev/$i" ".pin/$i"; done
 mount -n -t tmpfs -o mode=755 tmpfs /dev
@@ -261,13 +303,36 @@ timeout 25 python3 -B -c 'import rospy,sys; rospy.init_node("settle"); rospy.sle
 roslaunch "$PWD/lio.launch" >lio.log 2>&1 &
 python3 -B "$sim/sensors/timed.py" _first_cloud_at:="$first_cloud" /delivery_sim/sensors/raw/cloud:=/delivery_sim/sensors/ray_grid >timed.log 2>&1 &
 python3 -B ray_grid.py >ray.log 2>&1 &
-stage=readiness-or-flight
 rc=0
-gate_timeout=260
-if [[ $(cat route-count.txt) == 7 ]]; then gate_timeout=470; fi
-if [[ -e park-wall-seconds.txt ]]; then gate_timeout=750; fi
-timeout -k 3 "$gate_timeout" python3 -u -B "$here/pilot_gate.py" "$action" 2>&1 | tee gate.log || rc=$?
-echo "gate_exit=$rc" >gate-exit.log
+# Attach after the original /clock pre-roll, when the world is already live.
+if [[ -f live/gui.enabled ]]; then
+    stage=live-client
+    env "${viewer[@]}" LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 \
+        LD_LIBRARY_PATH="$PWD/transport:$LD_LIBRARY_PATH" \
+        /usr/bin/gzclient --verbose --gui-client-plugin "$PWD/live/park_view.so" >live/client.log 2>&1 &
+    client_pid=$!
+    env "${viewer[@]}" CLIENT_PID="$client_pid" python3 -B "$here/live_view/observe.py" "$action" \
+        >live/observer.log 2>&1 &
+    observer_pid=$!
+    stage=live-preview
+    for i in {1..600}; do
+        if [[ -s live/preview.json ]]; then break; fi
+        kill -0 "$client_pid" 2>/dev/null && kill -0 "$observer_pid" 2>/dev/null || break
+        sleep .1
+    done
+    if [[ ! -s live/preview.json ]] || ! kill -0 "$client_pid" 2>/dev/null; then
+        echo 'Preview unavailable. No flight action requested.' | tee -a failure.log >&2
+        rc=1
+    fi
+fi
+if (( rc == 0 )); then
+    stage=readiness-or-flight
+    gate_timeout=260
+    if [[ $(cat route-count.txt) == 7 ]]; then gate_timeout=470; fi
+    if [[ -e park-wall-seconds.txt ]]; then gate_timeout=750; fi
+    timeout -k 3 "$gate_timeout" python3 -u -B "$here/pilot_gate.py" "$action" 2>&1 | tee gate.log || rc=$?
+    echo "gate_exit=$rc" >gate-exit.log
+fi
 stage=recorder-shutdown
 # Only direct children in this PID namespace. Keep the recorder alive through PX4 exit.
 stop_child() {
@@ -284,6 +349,14 @@ stop_child() {
 stop_child "$SITL_PID" "$SITL_EXE" || { echo 'PX4 close failed' | tee -a failure.log; rc=1; }
 stop_child "$BAG_PID" /opt/ros/noetic/lib/rosbag/record || { echo 'bag close failed' | tee -a failure.log; rc=1; }
 test -s flight.bag
+if [[ -f live/gui.enabled ]]; then
+    wait "$observer_pid" || echo 'Window observer exited without completing capture.' >>live/observer.log
+    if kill -0 "$client_pid" 2>/dev/null; then
+        stop_child "$client_pid" /usr/bin/gzclient >live/client-close.log 2>&1 ||
+            echo 'Client left for private namespace shutdown.' >>live/client-close.log
+    fi
+    sha256sum -c live/view.sha256 >>live/verified.log
+fi
 sha256sum -c inputs.sha256 > verified.log
 if [[ -e park-profile.txt ]]; then
     (cd "$sim/industrial_park" && sha256sum -c SHA256SUMS) >park-verified.log

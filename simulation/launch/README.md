@@ -115,3 +115,90 @@ EGO_WS=/tmp/lidardrone-catkin.PZO9VWJI bash simulation/launch/run_original.sh --
 continuity.jsonl 记录仿真时间、两路位置、航向差、里程计/注册云/FCU 里程计/位姿年龄及首障碍近面回波。静止观察超过 3 仿真秒，起始两路位置模长各小于 0.20 m。全程要求位置差小于 0.20 m、航向差小于 6°、FCU 两种位置输出相差小于 0.10 m、数据年龄小于 350 ms。fusion_live.jsonl 约每 0.65 墙钟秒检查主实例、水平和高度融合成功且最近融合时间推进。启动前与首米终点要求 0.5 秒内至少一帧有 5 个以上首障碍近面回波，0.75 秒内 EGO 飞行高度占据体素覆盖该障碍，见 map.jsonl。其 received_after_previous_send_s 在本模式仅表示距前一次地图检查的墙钟差，首行无意义。保留原净空和来源检查。仅当原目标、样条、跟踪速度和真实 x 到达 1 m 且融合与地图检查通过才算短测成功，最长 32 仿真秒。结束时销毁隔离进程，不发送返航或降落命令。仅使用本检查 result.json，不能当作 E 的完整路线通过记录。
 
 NUC 失败记录均保留。K8HNcSgu 观察器尚未收到首帧，已增加等待。Gf6iCA3u 原高度参考下静止位置差达到 0.2013 m，未解锁。n5GtOzhE 改为启动时视觉高度参考后通过地面检查，收到原目标和两条样条，开始跟踪后在 36.444 仿真秒位置差达到 0.2021 m，提前终止，未通过首米。最后实际 x=0.312 m。对 moving.bag 发目标之后含进程收尾的 19 条 LIO 位置，在对应源时间线性插值 MAVROS local_position/odom，三维差峰值 0.2361 m，需进一步区分 PX4 融合延迟、局部原点及多源偏差。
+
+## 有限时的双估计器误差诊断
+
+```bash
+EGO_WS=/tmp/lidardrone-catkin.PZO9VWJI bash simulation/launch/run_original.sh --scene indoor --fusion-diagnostic --script-start
+# 将 RUN 指向 Results 输出目录。以下为首轮，可单独复算
+RUN="$HOME/.local/state/lidardrone/integration.507sCCIF"
+source /opt/ros/noetic/setup.bash
+/usr/bin/python3 -B simulation/adapters/diagnose.py "$RUN"
+```
+
+诊断始终返回非零，不充当航线验收。仅在确认 OFFBOARD 和解锁后允许 0.20 m 的双估计器位置差记入 continuity.jsonl 后继续。保留首米地图核验并记录 first_metre_s，首米后继续观测。飞行上限仍为 32 仿真秒，观察进程上限 65 墙钟秒。额外检查真值中心 x 在 (-1.45,10.45)、y 在 (-3.45,3.45)、z 在 [0,3.65) m。保持原有融合、航向、时钟、新鲜度、计划与实际净空门限。无人工悬停指令。首轮没有修改原桥接时间戳、原生速度、控制器、规划参数或 PX4 移动模式配置。
+
+离线读取 moving.bag 和 fusion_live.jsonl。errors.csv 以 FAST-LIO 采集仿真秒为轴，在共同时间内线性插值 P3D 和 FCU。按已知静止几何将 LIO 换至机体中心，公式同旁路。FCU map 按水平 ENU、静止原点 (0,0,0.054) m 比较，含实际原点偏差，未用真值拟合。raw_pair 保留两路未经空间变换的同时间差。在线门限使用最新两路值，因数据年龄不同，首次越限时刻与同时间插值结果可不同。diagnosis.json 使用欧氏误差的总体标准差、RMSE、最小二乘斜率 (m/s)、首次达到 0.20 m 的绝对仿真秒。以解锁确认和发目标分段，另检查目标后 [5,10)、[10,15) 秒两窗。bridge_stamps.csv 按完全相同的序列化位姿寻找不晚于桥接发布时刻的最近源帧，空值表示无法匹配。源年龄含估计处理与重复发布，不等于网络时延。
+
+e9d5eea 上的首轮 507sCCIF 已在首米后因 parcel_block 净空不足停止。actual.csv 最后一条为触发样本，0.186338 m。result.json 顶层 min_clearance_m 仅统计通过保护的样本，触发值见 geometry.actual 和 diagnosis.json。发目标后只覆盖 3.94 秒，两个后窗缺失，无末段停留，不能判定收敛。仅限本次虚拟 Iris 模拟。
+
+## 宽净空诊断准备与冻结回归
+
+先独立运行无飞行回归。该命令仅在新建的私有 PID、网络和挂载命名空间中启动 ROS、录包和一个无动力落球的 gzserver，无 PX4、MAVROS 或飞行器。
+
+```bash
+bash simulation/launch/check_freeze.sh
+```
+
+观测到落球位移且收到至少 30 个样本后，核验本轮工作目录、私有回环、用户映射、PID 1 启动器、直接子进程及 gzserver 可执行文件，向该进程发送 SIGSTOP。记录触发时仿真时间及到进程状态 T 的墙钟耗时，等待 80 ms 排空在途消息，再检查 250 ms 时钟不变。门限为冻结耗时与时钟尾段均小于 50 ms，位置尾段小于 0.10 m。先关闭并读回 freeze.bag，再终止已冻结的私有服务器，保存 freeze.json、samples.json、termination.log。该测量从观察程序调用冻结函数算起，不包括传感、采样、调度至保护判定的延迟。无动力结果不保证带载表现。
+
+仅静态检查宽通道，无需启动仿真。
+
+```bash
+here="$PWD/simulation"
+(
+  cd "$(mktemp -d)" || exit 1
+  python3 -B "$here/adapters/prepare_scene.py" indoor --script-start wide &&
+  python3 -B "$here/adapters/check_wide.py" &&
+  python3 -B "$here/check_scene_bounds.py" scene.json --map-size 50 20 7 --xy-padding .6
+)
+```
+
+wide.json 只覆盖两道内部隔板，保持外墙、地面、起终点。障碍中心 y 为 ±2.75 m，宽 2.10 m，中央开口 3.40 m。保留首障碍回波和飞行高度地图检查，回波区域随隔板更新。以 0.01 m 间隔对 x=0 至 9、y=0、z=1.5 的直线采样，0.35 m 半径球体最小净空 1.35 m。实际规划尚未验证。
+
+后续独占仿真时段且另行允许飞行验收后，入口为
+`bash simulation/launch/run_original.sh --scene indoor --wide --fusion-diagnostic --script-start`。
+仅该组合启用新几何和观察器退出冻结。先核验服务器身份，保护触发退出时先冻结，再完成结果和录包写入，最后由 PID 命名空间退出清理。若观察器超时未留 freeze.json，启动器尝试冻结本轮直接启动的服务器并记录 freeze_fallback.log。后续验收须检查 freeze.json、moving.bag 末帧和实际净空，进程冻结不能代替物理制动。其他入口不启用该变体。
+
+## 仅关闭 GNSS 融合的宽通道地面检查
+
+```bash
+EGO_WS=/tmp/lidardrone-catkin.PZO9VWJI bash simulation/launch/run_original.sh --scene indoor --wide --no-gnss --fusion-check
+```
+
+私有启动副本仅新增 EKF2_GPS_CTRL=0，原模拟 GPS 仍发消息。地面检查不请求模式或解锁。nKj25Cu8 的 result.json 是原视觉融合子检查，整体见 no_gnss.json 和非零退出码。后续版本将附加检查失败同步至 result.json。该轮 AUTO.LOITER 需要全局位置，failsafe_flags.3 记录 global_position_invalid=True 且 vehicle_status.3 预检未通过。禁止据此认为 OFFBOARD 已受测。A 组 buo3gkis 地面同样没有 heading_good_for_control，PX4 的磁航向最终对准依赖飞行，故该字段单列观察，仍要求原预检、cs_yaw_align 和全部局部状态检查。仅在全部检查自然通过后才具备移动诊断条件。
+
+## 无 GNSS 的独立 OFFBOARD 模式检查
+
+```bash
+EGO_WS=/tmp/lidardrone-catkin.PZO9VWJI bash simulation/launch/run_original.sh --scene indoor --wide --no-gnss --mode-only
+```
+
+仅适用于隔离的原 Iris 宽通道。拒绝附带 --script-start。启动器复用静态检查，隔离两个控制器的解锁服务名称，mode_only.py 只订阅原始状态和跟踪器设定值，唯一服务调用为一次 SetMode。先保存 AUTO.LOITER 原生检查，除该模式的预检结果外，要求本地定位、融合和其他地面检查均合格。检查前后原控制器设定值连续且 MAVROS 保持未解锁。记录切换后三次原生状态并立即退出，永不进入移动观察器。before_mode.json 和 no_gnss.json 描述切换前，result.json 描述切换后。对照 vehicle_command_ack.after2、vehicle_status.after*、vehicle_local_position.after*、failsafe_flags.after*、mode_stream.json 及本轮 ULog。26t7orWw 在 18.588 仿真秒切入 OFFBOARD 并通过该模式预检，全局位置仍无效。此项未测试实际解锁或飞行。
+
+## 无 GNSS 宽通道有界对照
+
+```bash
+EGO_WS=/tmp/lidardrone-catkin.PZO9VWJI bash simulation/launch/run_original.sh --scene indoor --wide --no-gnss --fusion-diagnostic --script-start
+source /opt/ros/noetic/setup.bash
+python3 -B simulation/adapters/diagnose.py "$HOME/.local/state/lidardrone/integration.9flVZIBw"
+```
+
+本轮唯一变化的 EKF2 参数是临时 GPS_CTRL 7 → 0。no_gnss.json 保留初始 AUTO.LOITER 的原生报告。移动路径先检查本地状态及视觉融合，保留 Loiter 的模式预检结果，切入 OFFBOARD 后在普通解锁请求前重新读取主状态、航向对准、本地位置速度、视觉及气压融合和 GNSS 状态，要求 commander 当前 OFFBOARD 预检通过且无 failsafe。见 *.prearm。保留原有保护，诊断返回非零。独立 --fusion-check 和 --mode-only 均不解锁。
+
+A 组 buo3gkis，B 组 9flVZIBw。两组均按目标时间取 [5,10)、[10,15) 秒，按 errors.csv 中 sim_s 和 diagnosis.json 的 goal 筛选。误差为 ENU 的估计减真值。两窗各 48 个样本。B 组 PX4 三维 RMSE 为 0.1382 和 0.1949 m，低于 A 组 0.3349 和 0.3767 m。B 组后窗高度仍平均低估 0.1719 m。两组都因 32 s 上限退出，未完成到达。实际航迹不同，单次对照不能归因全部误差或推断实机表现。
+
+### 无 GNSS 宽通道完整任务（仅隔离 Iris SITL）
+
+沿用上文已构建的 EGO_WS，在仓库根目录显式运行以下单次测试。
+
+```bash
+bash simulation/launch/run_original.sh --scene indoor --wide --no-gnss --full-mission --script-start
+```
+
+固定种子 42、原 FCU IMU 启动偏置标准差 0.196 m/s²、原目标 (9,0,1.5) m。仅将诊断观察上限从 32 延至 60 仿真秒，保留独立墙钟限制、0.20 m 净空保护及快速冻结。两估计器互差沿用诊断记录方式。默认入口不解锁。验收要求原样条完成且真值三维距离连续至少 1 仿真秒 ≤0.35 m。terminal.csv 记录距离、速度、跟踪模式、计划年龄与连续满足时长，complete 只标示样条完成。与 commands.csv、moving.bag、freeze.json 和 result.json 联查，区分控制器仍输出与规划仍更新。
+
+本地单次记录 integration.aPpJswSe 在 60 秒超时，真值最近 0.398 m，最后 5 秒平均距离 0.438 m、平均速率 0.040 m/s。末条计划仍有前向速度，未验证到达或稳定停留。旧 32 秒对照为 integration.9flVZIBw。复算时在 ROS Noetic 环境运行以下命令。
+```bash
+python3 -B simulation/adapters/diagnose.py "$HOME/.local/state/lidardrone/integration.aPpJswSe"
+```

@@ -1,0 +1,10 @@
+{
+  "baseline":"/tmp/delivery-check.7txfaGWc",
+  "hypothesis":"Repeat stationary observation through 45 seconds of simulation time, with original frozen configuration, to distinguish incomplete startup from persistent failure.",
+  "only_experimental_change":"duration",
+  "seed":42, "sim_clock_target_s":45, "watchdog_wall_s":145, "overall_wall_s":210,
+  "source_checks":"before running, require identical SDF and unaltered PX4, profile, startup, guarded source, route, LIO, bridge, sensor adapter, MAVROS and ray grid hashes",
+  "predeclared_windows_s":[[0,9],[9,40],[40,45]],
+  "checks":"No flight request, never armed, no control nodes; tilt uncertainty below 3 degrees and alignment flags; report first EV XY and Z fusions plus last five seconds, no GNSS fusion; original ground criteria unchanged including 0.10m peak relative height. No fallback flight.",
+  "flight_ready":false
+}

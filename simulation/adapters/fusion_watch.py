@@ -39,6 +39,9 @@ def poll():
                 and flags['cs_ev_vel']=='False' and all(a['estimator_instance']=='0' and
                 a['fused']=='True' and a['innovation_rejected']=='False' and
                 0<=int(a['timestamp'])-int(a['time_last_fuse'])<350000 for a in aids))
+            if os.environ.get('D_NOGNSS')=='1':
+                ok=ok and flags['cs_yaw_align']=='True' and flags['cs_baro_hgt']=='True' and all(
+                    flags[k]=='False' for k in ('cs_gps','cs_gps_hgt','cs_gps_yaw'))
             times=[int(a['time_last_fuse']) for a in aids]
             if samples:
                 ok=ok and all(x>y for x,y in zip(times,samples[-1][1]))
@@ -65,7 +68,7 @@ def available(latest):
     return bool(samples) and len(data)==3 and "mavros/local_position/pose" in latest
 
 
-def check(latest,t,ready,worker,stats):
+def check(latest,t,ready,worker,stats,record_delta=False):
     global last
     if ready is None:
         return
@@ -84,13 +87,16 @@ def check(latest,t,ready,worker,stats):
     y,b=pose(f.pose.pose)
     z,_=pose(m.pose)
     pts=np.ndarray((c.width,3),dtype='<f4',buffer=c.data,strides=(c.point_step,4))
-    hits=int(np.sum((abs(pts[:,0]-2.3)<.12)&(pts[:,1]<.8)&(pts[:,1]>-3.8)&(pts[:,2]>.3)))
+    upper=-1.7 if os.environ.get('D_WIDE')=='1' else .8
+    hits=int(np.sum((abs(pts[:,0]-2.3)<.12)&(pts[:,1]<upper)&(pts[:,1]>-3.8)&(pts[:,2]>.3)))
     delta=math.dist(x,y)
     yaw=abs(math.degrees(math.remainder(a-b,2*math.pi)))
     row=dict(sim_s=t,lio=x.tolist(),fcu=y.tolist(),delta_m=delta,yaw_deg=yaw,ages=ages,parcel_returns=hits)
     log.write(json.dumps(row,allow_nan=False)+'\n')
     status.update(row)
-    require(delta<.20 and yaw<6 and math.dist(y,z)<.10,'local frame disagreement')
+    if delta>=.20 and record_delta:
+        status.setdefault('first_delta_crossing_s',t)
+    require(math.isfinite(delta) and (delta<.20 or record_delta) and yaw<6 and math.dist(y,z)<.10,'local frame disagreement')
     if worker is None:
         require(max(np.linalg.norm(x),np.linalg.norm(y))<.20,'unstable initial position')
     if hits>=5:

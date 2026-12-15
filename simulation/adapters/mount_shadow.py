@@ -1,5 +1,6 @@
 """Copy just the C measurement elements into a private powered stock model."""
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -37,6 +38,34 @@ def mount(iris):
     world.remove(inc)
     world.append(model)
     tree.write('assembled.world',encoding='utf-8')
+    sigma=os.environ.get('STATIC_IRIS_ACCEL_SIGMA')
+    if sigma is not None:
+        if (sigma not in ('0.196','0') or manifest['seed']!=42 or
+            any(os.environ.get('D_'+k)!='1' for k in ('STATIC','NOGNSS','WIDE')) or
+            os.environ.get('D_MODE_ONLY')!='0' or os.environ.get('D_DIAG')!='0' or
+            b'--script-start' in Path('/proc/1/cmdline').read_bytes()):
+            raise ValueError('only the stationary GNSS-off check permits this comparison')
+    if os.environ.get('D_ZERO_FCU')=='1':
+        if (sigma is not None or manifest['seed']!=42 or manifest.get('variant')!='wide'
+                or any(os.environ.get('D_'+k)!='1' for k in ('MOVE','DIAG','WIDE','NOGNSS'))
+                or os.environ.get('D_STATIC')!='0' or os.environ.get('D_MODE_ONLY')!='0'
+                or Path('/proc/1/cmdline').read_bytes().split(b'\0')[-2]!=b'--script-start'):
+            raise ValueError('requires dedicated isolated dynamic comparison')
+        sigma='0'
+    if sigma is not None:
+        target=model.findall("plugin[@name='rotors_gazebo_imu_plugin'][@filename='libgazebo_imu_plugin.so']/accelerometerTurnOnBiasSigma")
+        if len(target)!=1 or target[0].text!='0.196':
+            raise ValueError('unexpected stock FCU plugin')
+        path=Path('assembled.world')
+        original=path.read_bytes()
+        Path('stock.world').write_bytes(original)
+        target[0].text=sigma
+        tree.write(path,encoding='utf-8')
+        tag=b'<accelerometerTurnOnBiasSigma>0.196</accelerometerTurnOnBiasSigma>'
+        if original.count(tag)!=1 or path.read_bytes()!=original.replace(tag,tag.replace(b'0.196',sigma.encode())):
+            raise ValueError('unexpected additional SDF changes')
+        manifest.update(fcu_accel_sigma_mps2=float(sigma),stock_sha256=digest('stock.world'),
+                        launch=manifest['launch'] if os.environ.get('D_ZERO_FCU')=='1' else 'STATIC_IRIS_ACCEL_SIGMA='+sigma+' '+manifest['launch'])
     manifest.update(world_sha256=digest('assembled.world'),shadow='sensor_lio',
                     iris_sha256=digest(iris),shadow_limits_sha256=digest('shadow_limits.json'),
                     launch=manifest['launch'].replace('--script-start','--shadow-lio --script-start'))

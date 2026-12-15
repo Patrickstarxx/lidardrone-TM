@@ -1,0 +1,29 @@
+# Offline case only. The original invalid element is NOT a completion signal.
+- header: {frame_id: world}
+  pose:
+    position: {x: 0.0, y: -0.7, z: 1.5}
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+- header: {frame_id: world}
+  pose:
+    position: {x: 3.5, y: -0.7, z: 1.5}
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+- header: {frame_id: world}
+  pose:
+    position: {x: 3.5, y: 0.0, z: 1.5}
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+- header: {frame_id: world}
+  pose:
+    position: {x: 0.0, y: 0.0, z: 1.5}
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+- header: {frame_id: world}
+  pose:
+    position: {x: 0.0, y: 0.7, z: 1.5}
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+- header: {frame_id: world}
+  pose:
+    position: {x: 3.5, y: 0.7, z: 1.5}
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+- header: {frame_id: invalid}
+  pose:
+    position: {x: 0.0, y: 0.0, z: 1.5}
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}

@@ -34,6 +34,14 @@ else:
     centers={'parcel_block':CENTER}
 
 moving=os.environ.get('D_MOVE')=='1'
+diagnostic=moving and os.environ.get('D_DIAG')=='1'
+wide=diagnostic and os.environ.get('D_WIDE')=='1'
+full=wide and os.environ.get('D_FULL')=='1'
+verify_stop=os.environ.get('D_VERIFY_STOP')=='1'
+if verify_stop:
+    from hold_replay import StopMonitor
+if wide:
+    from freeze import checked_server,freeze
 if moving:
     import fusion_watch as watch
 clock = time.monotonic
@@ -111,6 +119,26 @@ def main(tracks,events):
     opt_in=sys.argv[1:]==['--script-start']
     outcome={}
     report.update(script_start=opt_in,startup=outcome,actual_samples=0,planned_samples=0)
+    if verify_stop:
+        require(full and opt_in and os.environ.get('D_ZERO_FCU') in ('0','1')
+                and os.environ.get('D_NOGNSS')=='1','invalid stop monitor scope')
+        if os.environ['D_ZERO_FCU']=='1':
+            marker=Path.home()/'.local/state/lidardrone/iris-zero-stop-20261213-once'
+            require(marker.is_symlink() and marker.resolve()==Path.cwd()
+                    and scene.manifest['fcu_accel_sigma_mps2']==0.
+                    and scene.manifest['world_sha256']=='0e0b5e1edd9dad82c0e4814a085762d6015078b58257c9e396fe8998affc65c5',
+                    'wrong single-use observation or world')
+        stop=StopMonitor()
+        report['stop_monitor']=stop.metrics
+        scene.manifest.update(verify_stop=True,stop_required_s=3,stop_speed_mps=.10,stop_max_gap_s=.10)
+    if full:
+        require(scene.scene['seed']==42 and GOAL==[9,0,1.5] and TOL==.35 and scene.cfg['hold_s']==1
+                and MARGIN==.20 and scene.cfg['radius_m']==.35,'mission configuration mismatch')
+        scene.manifest.update(full_mission=True,observation_limit_s=60,observer_wall_limit_s=110)
+        report.update(observation_limit_s=60,arrival_limit_m=TOL,hold_required_s=1)
+        terminal=open('terminal.csv','w',buffering=1)
+        trace=csv.writer(terminal)
+        trace.writerow('sim_s,elapsed_s,error_m,speed_mps,nav_mode,velocity_enabled,plan_age_wall_s,end_gap_s,complete,held_s'.split(','))
     worker=None
     raw = 'mavros/setpoint_raw/local'
     grid = 'ego/grid_map/occupancy_inflate'
@@ -119,6 +147,8 @@ def main(tracks,events):
         rospy.Subscriber(topic,cls,receive,topic,queue_size=1,buff_size=16777216 if topic==grid else 65536)
     if moving:
         report.update(inputs='FAST-LIO+registered_cloud+PX4_EV')
+        if wide:
+            checked_server()
         watch.start(report)
     else:
         odom = rospy.Publisher('truth',Odometry,queue_size=1)
@@ -138,6 +168,8 @@ def main(tracks,events):
         time.sleep(.025)
         now = clock()
         stamp = rospy.Time.now()
+        if verify_stop:
+            require(stamp.to_sec()>=last_stamp,'clock reversed')
         if stamp.to_sec()>last_stamp:
             advanced,last_stamp = now,stamp.to_sec()
         if ready is None:
@@ -145,7 +177,7 @@ def main(tracks,events):
         if not fresh('model',.5) or not last_stamp:
             require(ready is None,'stale Gazebo truth')
             continue
-        _,(p,v),publisher = latest['model']
+        model_time,(p,v),publisher = latest['model']
         require(publisher=='/gazebo','truth source '+publisher)
         report['truth_source']=publisher
         point = xyz(p.position)
@@ -154,7 +186,11 @@ def main(tracks,events):
             if grid in latest and now-last_cloud>.25:
                 scene.inspect_map(latest[grid],stamp.to_sec(),point,last_cloud)
                 last_cloud=now
-            watch.check(latest,stamp.to_sec(),ready,worker,scene.stats)
+            watch.check(latest,stamp.to_sec(),ready,worker,scene.stats,
+                        diagnostic and flight is not None)
+            if diagnostic:
+                report['diagnostic_only']=not full
+                require(-1.45<point[0]<10.45 and abs(point[1])<3.45 and 0<=point[2]<3.65,'indoor safety envelope')
         else:
             h = Header(frame_id='world',stamp=stamp)
             o = Odometry(header=h,child_frame_id='base_link')
@@ -231,7 +267,7 @@ def main(tracks,events):
         report['actual_samples']+=1
         require(state.armed and state.mode=='OFFBOARD','lost flight state')
         if moving:
-            require(t<=32, "moving probe time limit")
+            require(t<=(60 if full else 32), "mission time limit" if full else "moving probe time limit")
         require(t<=LIMIT and d>=MARGIN,'time or clearance limit')
         report.update(elapsed_s=t,arrival_error_m=math.dist(point,GOAL))
         report['min_clearance_m']=min(d,report['min_clearance_m'] if report['min_clearance_m'] is not None else d)
@@ -256,25 +292,46 @@ def main(tracks,events):
         if (nav==NAV_WYPT_MODE.TRAJ_TRACK and cmd.type_mask & 0x38 == 0
                 and math.hypot(cmd.velocity.x,cmd.velocity.y)>.05 and latest[raw][0]>=latest['goal'][0]):
             report['tracking_motion']=True
-        if moving and report.get('tracking_motion') and point[0]>=1.0:
+        if moving and report.get('tracking_motion') and point[0]>=1.0 and 'first_metre_s' not in report:
             watch.finish(scene.stats,stamp.to_sec(),scene.manifest['start_s'])
-            report.update(stage='moving_probe',reason='first metre tracked, route not evaluated')
-            report['pass']=True
-            return
+            if diagnostic:
+                report['first_metre_s']=stamp.to_sec()
+            else:
+                report.update(stage='moving_probe',reason='first metre tracked, route not evaluated')
+                report['pass']=True
+                return
         spline=latest['ego/planning/bspline'][1]
         end=spline.start_time.to_sec()+spline.knots[-1-spline.order]-spline.knots[spline.order]
         report['end_gap_s']=end-plan.header.stamp.to_sec()
         complete=(spline.traj_id==plan.trajectory_id and finished(stamp.to_sec(),plan.header.stamp.to_sec(),end,target))
+        if full:
+            inside=complete and report['arrival_error_m']<=TOL
+            trace.writerow((stamp.to_sec(),t,report['arrival_error_m'],math.sqrt(sum(x*x for x in xyz(v.linear))),
+                            nav,cmd.type_mask & 0x38 == 0,now-sample,report['end_gap_s'],complete,
+                            t-hold if inside and hold is not None else 0))
         require(complete or fresh('planned',.7),'trajectory interrupted')
+        if verify_stop:
+            active=(nav==NAV_WYPT_MODE.TRAJ_TRACK and cmd.type_mask & 0x38 == 0
+                    and all(map(math.isfinite,xyz(cmd.velocity))))
+            stop.update(stamp.to_nsec(),spline.traj_id,model_time,complete,active,
+                        report['arrival_error_m'],math.hypot(*xyz(v.linear)))
         if complete and report['arrival_error_m']<=TOL:
             hold=hold or t
             if t-hold>=(scene.cfg['hold_s'] if multi else 1):
+                if verify_stop:
+                    stop.metrics.setdefault('legacy_arrival_sim_s',stamp.to_sec())
+                    if not stop.ready:
+                        continue
                 if multi:
                     require(set(scene.stats['grid_seen'])==set(centers),'incomplete obstacle coverage')
                 require(report.get('takeoff_mode'),'missing original TAKEOFF mode')
                 require(report.get('tracking_motion'),'no tracking motion')
                 graph()
-                report.update({'stage':'arrived','pass':True,'reason':'arrived and held'})
+                if verify_stop:
+                    # Only an online candidate. The launcher also requires stamped bag confirmation.
+                    report.update(stage='stop_candidate',reason='pending independent stop replay')
+                else:
+                    report.update({'stage':'arrived','pass':True,'reason':'arrived and held'})
                 return
         else:
             hold=None
@@ -293,8 +350,17 @@ if __name__=='__main__':
                  writer('commands','sim_s,mode,armed,caller,mask,vx,vy,vz,nav_mode'))
     except Exception as exc:
         report['reason']=str(exc)
+    if wide:
+        try:
+            report['freeze']=freeze(report.get('reason','observer exit'))
+        except Exception as exc:
+            report['freeze_error']=str(exc)
+    if diagnostic and (not full or not report.get('freeze',{}).get('still_stopped')):
+        report['pass']=False
     report['messages']=dict(counts)
     data=json.dumps(report,indent=2,allow_nan=False)
     Path('result.json').write_text(data+'\n')
     print(data)
-    sys.exit(0 if report['pass'] else 1)
+    candidate=(verify_stop and report.get('stage')=='stop_candidate'
+               and report.get('freeze',{}).get('still_stopped'))
+    sys.exit(0 if report['pass'] or candidate else 1)

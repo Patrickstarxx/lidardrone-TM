@@ -1,16 +1,40 @@
-# Industrial park v1.1 — pre-resume checkpoint
+# 工业园区 v1.1 七航点验证记录
 
-The park was added as an optional Gazebo Classic scene. On Gazebo Classic
-11.15.1, the packaged static check and verify commands both exited zero.
-A subsequent local SITL trial reported arrival signals for six waypoints
-before the Codex session stopped; arrival at waypoint seven is unconfirmed.
-This checkpoint does not establish navigation or localization accuracy.
-The next milestone is a complete system run in the park scene. If it fails,
-start with the relevant logs and source, and minimize comparison trials.
+2026-12-15 在本地 Gazebo Classic 11.15.1、ROS 1 Noetic 和 PX4 SITL 上验证。之前记录到六点的无窗口 F05 已从原始日志确认第七点，时间为 111.5560 仿真秒。新一趟实时可视化验证也已完成。
 
-Only standalone park assets, the waypoint experiment and its selected
-simulation dependencies are included. The redundant source archive,
-raw flight outputs, machine-local meshes and build artifacts, and other
-working-tree changes are intentionally excluded. Use an existing local mesh
-and build setup as described by the simulation README. This is not a
-physical-flight test or approval.
+## F05 实时窗口
+
+[依赖与操作说明](README.md) 中的 GUI 入口沿用无 GPS、FAST-LIO 外部视觉高度参考、气压观测、MID-360 垂直视场 −7° 至 52°、原始七点、ODE quick 50 次迭代及 0.8 ms 步长。启动前需要准备本机网格、工作区、传输库与 X11 环境。
+
+```bash
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --gui --check
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --gui --script-start
+```
+
+未解锁检查通过。显式启动试次 `waypoints.h9BcU8xm` 的 18 个输入文件与 F05 一致，原 16 项验收全部通过。PX4 在 25.2768 秒进入 OFFBOARD，26.3328 秒正常解锁，28.2048 秒检测到起飞。原控制器在 40.2000 秒确认起飞。直至第七次到达，198 条 PX4 状态与 99 条 MAVROS 状态均保持 OFFBOARD。启动期内部命令 1001 一次，外部仅有模式请求与正常解锁。
+
+| 点 | 到达时间（秒） | 目标 XYZ（米） | 本地 XYZ（米） | Gazebo XYZ（米） |
+|---:|---:|---|---|---|
+| 1 | 49.7016 | 0.000, -1.000, 1.500 | 0.077, -0.857, 1.394 | 0.122, -0.882, 1.381 |
+| 2 | 59.5016 | 1.500, -1.000, 1.700 | 1.398, -0.997, 1.543 | 1.445, -1.002, 1.535 |
+| 3 | 89.1024 | 1.500, 0.000, 1.300 | 1.423, 0.042, 1.128 | 1.466, 0.016, 1.158 |
+| 4 | 93.1016 | 1.500, 1.000, 1.300 | 1.486, 0.844, 1.221 | 1.500, 0.966, 1.261 |
+| 5 | 95.2016 | 1.500, 1.500, 1.300 | 1.467, 1.324, 1.243 | 1.487, 1.306, 1.296 |
+| 6 | 115.7016 | 0.000, 1.500, 1.300 | -0.021, 1.310, 1.317 | 0.007, 1.373, 1.383 |
+| 7 | 124.4016 | 0.000, 0.000, 1.500 | 0.038, 0.170, 1.430 | 0.046, 0.127, 1.480 |
+
+到达取原控制器的 `wypt_reached`，本地值取到达前最近一次录包位姿，真值取最近的模型状态。第三段持续 29.6008 秒，规划高度最低 0.598 米，机体真值最低 0.552 米。系统流程通过不代表导航精度达标。未验证落地、配送交接或实机。
+
+## 重试与证据
+
+早期一次客户端启动失败，推迟至原时钟预热结束再接入。随后一次虽收到七次到达信号，旧模式心跳的录包时间恰好与 PX4 进入 OFFBOARD 的时刻相同，原检查判失败。最终试次等待新的未解锁心跳后再做就绪检查和请求模式，未改验收时间区间。
+
+原始证据保留于 NUC。以下摘要用于核对通过试次。机器专有网格、构建产物、原始录包及窗口图不随仓库分发。
+
+```text
+817e1af4639b2401cbc315bacaf46a5900c1ef6cca5651b2ac03d1a0fa45aee5  flight.bag
+13f0bd9d929b1ebd0aa10010376417529484f408c60caac46b2e3b586efda066  sitl/log/2026-12-15/09_15_29.ulg
+13e5ec92dcd5550a8bf28159f964848fdd0c181221fa21dc418b64fb0ca68a9f  gazebo.csv
+87292876d7367ba141e881851f751a680780f64e116036d1f68d514950c12efe  live/airborne.png
+1c60b5bedde4d273c9756c1551ead5dae176c63cdad3975cc736ed3ab74e37f5  review.json
+```

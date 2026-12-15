@@ -2,6 +2,60 @@
 
 在 NUC 上用普通用户从 `lidardrone-TM` 工程根目录运行。每次启动都会创建独立的 ROS master、Gazebo Classic、PX4 SITL、MAVROS 和结果目录。无需先启动这些服务。脚本不连接已有仿真或机载飞控，不发送航点、设定值或切点事件。
 
+## 手动复现：工业园区七航点（F05）
+
+这里的「手动」是由你在 NUC 终端逐步发起实验，航点仍由原控制器自动执行。只在本机隔离的 Gazebo Classic / PX4 SITL 中运行，不接实机。不需要另外启动 `roscore`、Gazebo 或 PX4，也不要用 QGroundControl 手动切模式或解锁。
+
+### 1. 在同一个终端准备环境
+
+用普通用户登录 NUC，按下文「运行环境」准备 PX4、MAVROS、工作区及 Gazebo 传输库。以下路径中的 `XXXXXXXX` 换为各自实际的目录后缀；已经构建过则直接复用。先确认两项检查都成功，再进行下一步。
+
+```bash
+cd "$HOME/lidardrone-TM"
+export EGO_WS=/tmp/lidardrone-catkin.XXXXXXXX
+export GZ_TRANSPORT_LIB=/tmp/gz-local-rebuild.XXXXXXXX/patched-lib/libgazebo_transport.so.11
+test -r "$EGO_WS/devel/setup.bash" &&
+  printf '%s  %s\n' fa787712267fb605d57c6e014c6b768c6fa30b9b2a1b70b7ce8cf6577cc69c84 "$GZ_TRANSPORT_LIB" | sha256sum -c -
+```
+
+若 `/tmp` 中的工作区已被清理，运行 `bash build_ros1.sh`，编译成功后将 `EGO_WS` 改成输出中 `Workspace` 后的完整路径。若归档里的库不可用，运行 `bash simulation/grid/transport_fixture/build_local.sh --temporary`，把 `GZ_TRANSPORT_LIB` 改成输出的 `/tmp/gz-local-rebuild.XXXXXXXX/patched-lib/libgazebo_transport.so.11`，重新校验。PX4 和 MAVROS overlay 使用下文的默认路径。
+
+### 2. 先检查，再启动一次飞行
+
+建议先用无窗口入口，和已通过的 F05 试次一致。先执行检查命令：
+
+```bash
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --check
+```
+
+确认打印 `CHECK_ONLY_PASS` 并正常退出后，再执行飞行命令：
+
+```bash
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --script-start
+```
+
+两条命令分别创建新实例。第二条会重新预检，只有通过后才在本次 SITL 中请求 OFFBOARD 和解锁。不要加 `--baro*`、`--park-native` 或 `--park-quick200`，它们是不同的对照配置。
+
+如果想看本次飞行的 Gazebo 窗口，在 NUC 的本地 X11 终端完成第 1 步后，**用下面两条替代上面两条**。第一条同样通过后才执行第二条。不要另外运行 `simulation/industrial_park/run.sh gui`，它开的不是飞行实例。
+
+```bash
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --gui --check
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --gui --script-start
+```
+
+### 3. 查结果
+
+保留飞行命令打印的 `Results:` 路径，不要拿检查实例的路径当飞行结果。飞行命令正常退出且打印 `FLIGHT_PASS` 表示原控制链完成了七个航点；`CHECK_ONLY_PASS` 只表示未解锁检查通过。仓库的验收范围是系统跑通，不包含导航定位精度、Lite3 联动或实机。
+
+```bash
+# 把引号内改为飞行终端 Results: 后的完整路径。
+RUN="/替换成当次飞行的结果目录"
+grep -n '"result"' "$RUN/review.json"
+grep -c ',wypt_reached,' "$RUN/dispatch.csv"  # 顺利完成时输出 7
+```
+
+查看 `review.json` 的判定和 `dispatch.csv` 的切点顺序；GUI 试次的起飞截图在 `live/airborne.png`（仅在捕获成功时生成）。如失败，保留 `Results:` 路径并先看 `gate.log`、`px4.log`。若提示另一仿真占用锁，等它退出，不要结束别人的进程。前台运行中可用 `Ctrl+C` 中止本次实验。
+
 ## 操作
 
 ```bash
@@ -23,7 +77,7 @@ cd /home/xxx/lidardrone-TM
 bash simulation/waypoint_flight/run.sh --seven --script-start
 ```
 
-命令格式为 `run.sh [--seven [高度选项] [园区选项]] [--check|--script-start]`。单次调用不循环发送命令。若状态异常，保留已记录的证据并以非零状态退出。末点后等待 PX4 状态样本覆盖到达事件，关闭本次 SITL 并让记录器写完文件，全程不请求降落、悬停或切出 OFFBOARD。
+命令格式为 `run.sh [--seven [高度选项] [园区选项] [--full-window [--gui]]] [--check|--script-start]`。窗口选项组合见下文。单次调用不循环发送命令。若状态异常，保留已记录的证据并以非零状态退出。末点后等待 PX4 状态样本覆盖到达事件，关闭本次 SITL 并让记录器写完文件，全程不请求降落、悬停或切出 OFFBOARD。
 
 ### 工业园区 v1.1 可选入口
 
@@ -56,6 +110,25 @@ python3 -B simulation/waypoint_flight/diagnostics/park_plan.py "$RUN" "$OUT"
 python3 -B simulation/waypoint_flight/diagnostics/park_plot.py "$OUT" '工业园区七点飞行' "$OUT/park.png"
 ```
 
+### F05 配置的实时窗口和起飞截图
+
+在 NUC 本机已登录的 X11 图形会话中，保留 F05 的外部视觉高度参考、默认 ODE quick、0.8 ms、七点和原观察窗口。设置下文的 `EGO_WS` 和 `GZ_TRANSPORT_LIB` 后，直接运行以下入口。检查与飞行分别使用全新实例。不要预先另起园区服务端。
+
+```bash
+# 预览当前隔离实例并做未解锁检查
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --gui --check
+# 预览、核对原链路并显式启动本地仿真飞行
+bash simulation/waypoint_flight/run.sh --seven --park --full-window --gui --script-start
+```
+
+`--gui` 仅支持上面的 F05 参数组合。省略 `--script-start` 仍只检查。需要当前用户的本地 `DISPLAY`、X11 授权文件、合成窗口管理器、`xdpyinfo`、g++、pkg-config 和 Gazebo Classic、Qt5、OGRE、X11、XComposite 开发库。未启用 GUI 时不会编译插件，也不需要 X11。
+
+启用实时窗口且明确要求飞行时，启动脚本在原就绪检查阶段多等一条新的、已连接且未解锁的 MAVROS 状态，记为 `standby_heartbeat`。这样可以错开旧模式心跳与 OFFBOARD 请求的时间。之后照常执行节点、设定值和 PX4 检查，沿用原始录包时间及完整验收条件。
+
+- `live_view/build.sh` 把观察插件和窗口读取程序编译到本次结果目录中的 `live/`。只映射当前显示的 X11 套接字，保留私有网络和设备隔离。服务端仍按 F05 无头启动，在原仿真时钟已推进后，才用同一 Gazebo 传输库启动本次 `gzclient`。不要通过 GUI 暂停、拖拽、重置或干预飞行。
+- `park_view.cc` 跟随客户端渲染的机体，仅读取可视模型位姿，仅修改观察相机。`observe.py` 核对同一实例的 PID、命名空间、连接、模型与窗口，`window.cc` 通过 XComposite 读取该客户端窗口的像素。无飞行接口。原始 world、航点、原规划跟踪链和 PX4 检查不随视角变化。
+- `live/preview.png` 和 `preview.json` 是未解锁预览。若预览失败，不调用飞行启动程序。飞行时在确认 OFFBOARD、正常解锁并收到原控制器 `TAKEOFF DONE!` 后，保存 `live/airborne.png`、`airborne.json` 和连接记录。`live/frames.csv` 是观察相机采样记录。飞行结果另看 `review.json`、`dispatch.csv`、`gazebo.csv`、`flight.bag` 和 `sitl/log/` 下的 ULog。截图不作到达或精度判据。
+
 ### 开顶七点仿真的高度参考
 
 以下选项只用于本机 PX4 v1.15.2 SITL 的私有启动副本。每次只选一项。所有组保留原桥接的完整三维消息，PX4 的 `EKF2_EV_CTRL` 决定参与融合的分量。EGO 仍直接订阅原 FAST-LIO 的里程计和点云。各组 `EKF2_GPS_CTRL=0`、`EKF2_BARO_CTRL=1`，未改传感器、噪声、控制器或航点。
@@ -82,7 +155,7 @@ bash simulation/waypoint_flight/run.sh --seven --baro-delayed --script-start
 
 - 本轮验证环境是 Ubuntu 20.04.6、Noetic、Gazebo Classic 11.15.1、PX4 v1.15.2（`4817c0618a1286846116e90c6eb8919efaa013cf`）、项目 MAVROS 1.20.1 overlay、系统 Python 3、NumPy、PyYAML、rosbag 和 pyulog 1.4.0。需要本机可用的非特权用户命名空间及私有挂载。
 - 默认 `PX4_DIR=$HOME/PX4-Autopilot`，`MAVROS_OVERLAY_ROOT=$HOME/.local/share/lidardrone/noetic-mavros/root`。可通过 `EGO_WS` 指定本项目 `bash build_ros1.sh` 生成的 `/tmp/lidardrone-catkin.*` 工作区。若目录已清理，重新执行该构建，取输出中 `Workspace` 后的完整路径。脚本比对原包源码且使用原编译节点。
-- `GZ_TRANSPORT_LIB` 指向该 NUC 既有的 `/tmp/gz-local-rebuild.*/patched-lib/libgazebo_transport.so.11`。也可用本轮归档中的 `transport/libgazebo_transport.so.11`。原工程构建入口为 `bash simulation/grid/transport_fixture/build_local.sh --temporary`。启动时校验库的 SHA-256 并只在本次 gzserver 中使用。未指定工作区或库时，脚本会在这些临时路径中查找。
+- `GZ_TRANSPORT_LIB` 指向该 NUC 既有的 `/tmp/gz-local-rebuild.*/patched-lib/libgazebo_transport.so.11`。也可用本轮归档中的 `transport/libgazebo_transport.so.11`。原工程构建入口为 `bash simulation/grid/transport_fixture/build_local.sh --temporary`。启动时校验库的 SHA-256，仅供本次 gzserver 和可选的本次 gzclient 使用。未指定工作区或库时，脚本会在这些临时路径中查找。
 - 运行输出前缀为 `Results:`。默认写入 `${XDG_STATE_HOME:-$HOME/.local/state}/lidardrone/waypoints.XXXXXXXX`，可用 `RESULTS_DIR` 指定可写目录，勿设在私有挂载会遮蔽的 `/tmp` 下。
 
 ## 任务边界与链路

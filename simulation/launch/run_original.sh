@@ -4,13 +4,51 @@ self=$(realpath "$0")
 here=$(dirname "$self")
 repo=$(realpath "$here/../..")
 if [[ ${1:-} != --inside ]]; then
-  export D_SCENE=single D_SHADOW=0 D_EV=0 D_MOVE=0
+  export D_SCENE=single D_SHADOW=0 D_EV=0 D_MOVE=0 D_DIAG=0 D_WIDE=0 D_NOGNSS=0 D_STATIC=0 D_MODE_ONLY=0 D_ZERO_FCU=0 D_FULL=0 D_VERIFY_STOP=0
   if [[ ${1:-} == --scene ]]; then
     [[ ${2:-} == indoor || ${2:-} == outdoor ]] || exit 2
     export D_SCENE=$2
     shift 2
   fi
-  if [[ ${1:-} == --fusion-move ]]; then
+  if [[ ${1:-} == --wide && ${2:-} == --no-gnss ]]; then
+    [[ $D_SCENE == indoor ]] || exit 2
+    export D_NOGNSS=1 D_WIDE=1
+    shift 2
+    if [[ ${1:-} == --zero-fcu-bias && ${2:-} == --full-mission ]]; then
+      export D_ZERO_FCU=1
+      shift
+    fi
+    if [[ ${1:-} == --full-mission && ${2:-} == --verify-stop ]]; then
+      [[ $# == 3 && $3 == --script-start && ! -v STATIC_IRIS_ACCEL_SIGMA ]] || exit 2
+      export D_VERIFY_STOP=1
+      set -- --full-mission --script-start
+    fi
+    if [[ ${1:-} == --full-mission ]]; then
+      [[ $# == 2 && $2 == --script-start && ! -v STATIC_IRIS_ACCEL_SIGMA ]] || exit 2
+      export D_FULL=1
+      set -- --fusion-diagnostic --script-start
+    fi
+    if [[ ${1:-} == --zero-fcu-bias ]]; then
+      [[ $# == 3 && $2 == --fusion-diagnostic && $3 == --script-start && ! -v STATIC_IRIS_ACCEL_SIGMA ]] || exit 2
+      export D_ZERO_FCU=1
+      shift
+    fi
+    if [[ $# == 1 && $1 == --mode-only ]]; then
+      export D_MODE_ONLY=1
+      set -- --fusion-check
+    fi
+    if [[ $# == 1 && $1 == --fusion-check ]]; then
+      export D_STATIC=1 D_MOVE=1
+    elif [[ $# != 2 || $1 != --fusion-diagnostic || $2 != --script-start ]]; then
+      exit 2
+    fi
+  elif [[ ${1:-} == --wide ]]; then
+    [[ $# == 3 && $2 == --fusion-diagnostic && $3 == --script-start ]] || exit 2
+    export D_WIDE=1
+    shift
+  fi
+  if [[ ${1:-} == --fusion-move || ${1:-} == --fusion-diagnostic ]]; then
+    if [[ $1 == --fusion-diagnostic ]]; then export D_DIAG=1; fi
     [[ $D_SCENE == indoor && $# == 2 && $2 == --script-start ]] || exit 2
     export D_SHADOW=1 D_EV=1 D_MOVE=1
     shift
@@ -30,6 +68,12 @@ if [[ ${1:-} != --inside ]]; then
   mkdir -p "$base"
   run=$(mktemp -d "$base/integration.XXXXXXXX")
   echo "Results: $run"
+  if [[ $D_ZERO_FCU == 1 && $D_VERIFY_STOP == 1 ]]; then
+    [[ $base == "$HOME/.local/state/lidardrone" && $D_FULL == 1 && $D_NOGNSS == 1 && $D_WIDE == 1 ]]
+    if pgrep -x 'px4|gzserver|gzclient' >/dev/null; then exit 3; fi
+    # Atomically claim the single approved observation before any simulation startup.
+    ln -sT "$run" "$base/iris-zero-stop-20261213-once"
+  fi
   if [[ -z ${EGO_WS:-} ]]; then
     bash "$repo/build_ros1.sh" >"$run/build.log" 2>&1 || { tail -20 "$run/build.log"; exit 1; }
     EGO_WS=$(sed -n 's|^Built \(.*\)/devel/setup.bash$|\1|p' "$run/build.log")
@@ -37,6 +81,12 @@ if [[ ${1:-} != --inside ]]; then
   export EGO_WS=$(realpath "$EGO_WS")
   rc=0
   timeout -k 4 255 unshare --mount --propagation private --user --map-root-user --net --pid --fork --mount-proc --kill-child bash "$self" --inside "$run" "${1:-}" || rc=$?
+  if [[ $D_VERIFY_STOP == 1 && -s $run/moving.bag && -s $run/terminal.csv ]]; then
+    source /opt/ros/noetic/setup.bash
+    /usr/bin/python3 -B "$here/../adapters/hold_replay.py" --require-pass "$run" >"$run/stop.json" || rc=1
+  elif [[ $D_VERIFY_STOP == 1 ]]; then
+    rc=1
+  fi
   if [[ $D_EV == 1 ]]; then exit "$rc"; fi
   if [[ $D_SHADOW == 1 && -s $run/shadow.bag ]]; then
     source /opt/ros/noetic/setup.bash
@@ -96,7 +146,13 @@ args=()
 if [[ $D_SCENE != single ]]; then
   stage="scene preparation"
   /usr/bin/python3 -B "$here/../check_scene_bounds.py" "$here/../worlds/$D_SCENE.json" --map-size 50 20 7 --xy-padding .6 >bounds.log
-  /usr/bin/python3 -B "$here/../adapters/prepare_scene.py" "$D_SCENE" "$3"
+  variant=()
+  if [[ $D_WIDE == 1 ]]; then variant=(wide); fi
+  /usr/bin/python3 -B "$here/../adapters/prepare_scene.py" "$D_SCENE" "$3" "${variant[@]}"
+  if [[ $D_WIDE == 1 ]]; then
+    /usr/bin/python3 -B "$here/../adapters/check_wide.py" >wide.log
+    /usr/bin/python3 -B "$here/../check_scene_bounds.py" scene.json --map-size 50 20 7 --xy-padding .6 >wide_bounds.log
+  fi
   world="$PWD/assembled.world"
   planner="$PWD/planner.launch"
   controller="$PWD/controller.launch"
@@ -125,6 +181,11 @@ if [[ $D_EV == 1 ]]; then
   sed -i 's|to="truth"|to="lio/odom"|g;s|to="obstacle"|to="lio/cloud"|g' planner.launch
   sed -i 's|to="truth"|to="mavros/local_position/odom"|g;s|to="truth_pose"|to="mavros/local_position/pose"|g;s|to="truth_velocity"|to="mavros/local_position/velocity"|g' controller.launch
   sed -i 's/"shadow": "sensor_lio"/"fusion_check": true/;s/--scene indoor"/--scene indoor --fusion-check"/' manifest.json
+fi
+if [[ $D_MODE_ONLY == 1 ]]; then
+  [[ $D_STATIC == 1 && $D_NOGNSS == 1 && -z $3 ]] || exit 2
+  sed -i '/<node pkg="controller"/a \      <remap from="/delivery_sim/mavros/cmd/arming" to="/disabled/no_service"/>' controller.launch
+  grep -q /disabled/no_service controller.launch
 fi
 stage="isolated ROS setup"
 roscore >roscore.log 2>&1 &
@@ -161,6 +222,34 @@ startup=()
 if [[ $D_MOVE == 1 ]]; then
   # Reboot-required on PX4 1.15.2. Apply before EKF2 starts, in this run only.
   sed '/^\. px4-rc.params$/a param set EKF2_HGT_REF 3\nparam set EKF2_EV_CTRL 3' "$build/etc/init.d-posix/rcS" >sitl/vision.rcS
+  if [[ $D_NOGNSS == 1 ]]; then
+    sed -i '/^param set EKF2_HGT_REF 3$/a param set EKF2_GPS_CTRL 0' sitl/vision.rcS
+    sed -i 's/--scene indoor /--scene indoor --wide --no-gnss /;s/--shadow-lio/--fusion-diagnostic/' manifest.json
+  fi
+  if [[ $D_ZERO_FCU == 1 ]]; then
+    baseline="$HOME/.local/state/lidardrone/integration.9flVZIBw"
+    if [[ $D_FULL == 1 ]]; then baseline="$HOME/.local/state/lidardrone/integration.aPpJswSe"; fi
+    cmp stock.world "$baseline/assembled.world"
+    for f in sitl/vision.rcS controller.launch planner.launch thresholds.json scene.json; do
+      cmp "$f" "$baseline/$f"
+    done
+    sed -i 's/--no-gnss /--no-gnss --zero-fcu-bias /' manifest.json
+  fi
+  if [[ $D_FULL == 1 ]]; then
+    [[ $D_NOGNSS == 1 && $D_WIDE == 1 && $D_DIAG == 1 && $3 == --script-start ]]
+    if [[ $D_ZERO_FCU == 1 ]]; then
+      echo '0e0b5e1edd9dad82c0e4814a085762d6015078b58257c9e396fe8998affc65c5  assembled.world' | sha256sum -c -
+    else
+      echo 'b0f152ffd8155f926018da0cba11e1b0b4251536fd4f538aa9944aae09e8ec03  assembled.world' | sha256sum -c -
+    fi
+    sed -i 's/--fusion-diagnostic/--full-mission/' manifest.json
+    if [[ $D_VERIFY_STOP == 1 ]]; then
+      if [[ $D_ZERO_FCU == 1 ]]; then
+        [[ "$PWD" == "$(readlink "$HOME/.local/state/lidardrone/iris-zero-stop-20261213-once")" ]]
+      fi
+      sed -i 's/--full-mission /--full-mission --verify-stop /' manifest.json
+    fi
+  fi
   startup=(-s "$PWD/sitl/vision.rcS")
 fi
 (cd sitl && exec "$build/bin/px4" -d "$build/etc" "${startup[@]}") >px4.log 2>&1 &
@@ -191,11 +280,21 @@ if [[ $D_SHADOW == 1 ]]; then
         "$build/bin/px4-param" show EKF2_HGT_REF | tee ../height.log
         grep -Eq 'EKF2_HGT_REF .*: 3$' ../height.log || exit 1
       fi
+      if [[ $D_NOGNSS == 1 ]]; then
+        for p in GPS_CTRL EV_DELAY BARO_CTRL DELAY_MAX; do
+          "$build/bin/px4-param" show "EKF2_$p"
+        done
+      fi
       sleep 9
       for i in 1 2 3; do
         for topic in estimator_selector_status estimator_status_flags estimator_aid_src_ev_pos estimator_aid_src_ev_hgt; do
           "$build/bin/px4-listener" "$topic" >"../$topic.$i"
         done
+        if [[ $D_NOGNSS == 1 ]]; then
+          for topic in vehicle_visual_odometry vehicle_status vehicle_local_position failsafe_flags estimator_aid_src_gnss_pos estimator_aid_src_gnss_vel estimator_aid_src_gnss_hgt; do
+            "$build/bin/px4-listener" "$topic" >"../$topic.$i" 2>&1 || true
+          done
+        fi
         sleep 1
       done
     ) >params.log 2>&1 || status=1
@@ -203,16 +302,45 @@ if [[ $D_SHADOW == 1 ]]; then
     kill -INT "$recorder"
     wait "$recorder"
     /usr/bin/python3 -B "$here/../adapters/fusion_check.py" || exit 1
+    if [[ $D_MODE_ONLY == 1 ]]; then
+      [[ $D_STATIC == 1 && -z $3 && $status == 0 ]] || exit 1
+      sed -i 's/--fusion-check/--mode-only/' manifest.json
+      /usr/bin/python3 -B "$here/../adapters/no_gnss.py" || true
+      mv result.json before_mode.json
+      stage="mode-only audit failed"
+      timeout -k 2 18 /usr/bin/python3 -B "$here/../adapters/mode_only.py" "$build/bin/px4-listener"
+      exit 0
+    fi
+    if [[ $D_NOGNSS == 1 ]]; then
+      if [[ $D_STATIC == 1 ]]; then
+        /usr/bin/python3 -B "$here/../adapters/no_gnss.py" || exit 1
+        exit "$status"
+      fi
+      [[ $D_WIDE == 1 && $D_DIAG == 1 && $3 == --script-start && $status == 0 ]] || exit 1
+      /usr/bin/python3 -B "$here/../adapters/no_gnss.py" --before-offboard || exit 1
+    fi
     if [[ $D_MOVE != 1 || $status != 0 ]]; then exit "$status"; fi
     mv result.json stationary.json
     stage="moving check startup"
     export EV_LISTENER="$build/bin/px4-listener"
     sed -i 's/controller_truth/controller_fusion_probe/;s/--shadow-lio/--fusion-move/' manifest.json
+    if [[ $D_DIAG == 1 ]]; then
+      sed -i 's/controller_fusion_probe/controller_fusion_diagnostic/;s/--fusion-move/--fusion-diagnostic/' manifest.json
+    fi
+    if [[ $D_WIDE == 1 && $D_NOGNSS == 0 ]]; then sed -i 's/--fusion-diagnostic/--wide --fusion-diagnostic/' manifest.json; fi
     /opt/ros/noetic/lib/rosbag/record -O moving.bag /clock /evaluation/truth "${extra[@]}" \
       /delivery_sim/{lio/odom,lio/cloud,goal,planned,ego/planning/bspline,mavros/setpoint_raw/local,nav_mode} >moving_bag.log 2>&1 &
     recorder=$!
     rc=0
-    ROS_NAMESPACE=/delivery_sim timeout -k 2 65 /usr/bin/python3 -B "$here/../adapters/observe.py" --script-start || rc=$?
+    observer_timeout=65
+    if [[ $D_FULL == 1 ]]; then observer_timeout=110; fi
+    ROS_NAMESPACE=/delivery_sim timeout -k 2 "$observer_timeout" /usr/bin/python3 -B "$here/../adapters/observe.py" --script-start || rc=$?
+    if [[ $D_WIDE == 1 && ! -s freeze.json ]]; then
+      # A missing observer (including wall timeout) must not leave physics advancing.
+      kill -STOP "$GZ_PID" || true
+      echo "observer fallback $rc" >freeze_fallback.log
+      rc=1
+    fi
     kill -INT "$recorder"
     wait "$recorder"
     test -s moving.bag

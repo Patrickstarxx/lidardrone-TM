@@ -44,7 +44,7 @@ p3d 从基座独立记录世界位姿，真值只在离线评分中用于插值�
 | /delivery_sim/lio/cloud | sensor_msgs/PointCloud2 | camera_init | 10 Hz |
 | /evaluation/truth | nav_msgs/Odometry | world，测量 base_link | 100 Hz |
 
-- Gazebo 独占 /clock，/use_sim_time=true。沿用 [两次曝光模型](FAST_LIO.md)，180×33、±25°、0.1–20 m。type 2 取前后两个半圈，每半圈同一实际采样时刻，间隔 45–55 ms，第一帧为 header，第二帧为估计和注册云时间。time 单位秒。无逐点旋转、真实反射率及物理线号。插件报告时刻未独立标定内部延迟。
+- Gazebo 独占 /clock，/use_sim_time=true。沿用 [两次曝光模型](FAST_LIO.md)，180×33、0.1–20 m。本文原测试垂直视场为 ±25°，当前共享运动模板为 −7° 至 +52°，下文历史结果仍对应旧模板。type 2 取前后两个半圈，每半圈同一实际采样时刻，间隔 45–55 ms，第一帧为 header，第二帧为估计和注册云时间。time 单位秒。无逐点旋转、真实反射率及物理线号。插件报告时刻未独立标定内部延迟。
 - timed.py 同时过滤 IMU，清除仿真姿态。只允许 FAST-LIO 使用 timed、imu、/clock。不要同时启动 adapter.py。iris.launch 引入 fastlio.launch 并设置全局参数，当前仅供本独立图使用。
 - FLU 基座到 IMU 平移 (0,0,0.02) m，沿用 stock IMU 位置。到雷达平移 (0.05,0,0.30) m，为本台架选定的避遮挡位置。两处旋转均为单位阵。静态 TF 由 iris.launch 唯一发布。FAST-LIO 固定外参从雷达到 IMU，T=(0.05,0,0.28) m，R=I。评分交叉检查生成 SDF、运行 TF 和估计参数。
 - body 是 IMU 原点。给定本场景初始基座 (0,0,1) m，零偏航水平静止，world ← camera_init 固定平移 (0,0,1.02) m、旋转 I。注册云只加该平移。估计基座位置为该平移加里程计位置，再减去估计姿态矩阵乘以 (0,0,0.02) m。基座姿态等于估计姿态。换场景时必须重新确定独立初始位姿和外参。此处只离线换算，没有发布连接两棵 TF 树的动态变换。

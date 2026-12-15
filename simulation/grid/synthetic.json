@@ -1,0 +1,78 @@
+{
+  "synthetic_only": true,
+  "nominal": {
+    "legs": [
+      {
+        "index": 1,
+        "sent_ns": 1000000000,
+        "min_m": 1.15,
+        "near_local_ns": 4780000000
+      },
+      {
+        "index": 2,
+        "sent_ns": 5000000000,
+        "min_m": 0.6499999999999998,
+        "near_local_ns": 8780000000
+      },
+      {
+        "index": 3,
+        "sent_ns": 9000000000,
+        "min_m": 0.9306248474865696,
+        "near_local_ns": 12780000000
+      },
+      {
+        "index": 4,
+        "sent_ns": 13000000000,
+        "min_m": 1.15,
+        "near_local_ns": 16780000000
+      },
+      {
+        "index": 5,
+        "sent_ns": 17000000000,
+        "min_m": 1.15,
+        "near_local_ns": 20780000000
+      },
+      {
+        "index": 6,
+        "sent_ns": 21000000000,
+        "min_m": 1.15,
+        "near_local_ns": 24780000000,
+        "error_m": 0.0,
+        "speed_mps": 0.0
+      }
+    ],
+    "min_sampled_clearance_m": 0.6499999999999998,
+    "last_hold_s": 3.0,
+    "freeze": {
+      "reason": "synthetic hold candidate",
+      "dry_run": true,
+      "still_stopped": false
+    },
+    "candidate": true,
+    "ordered_shutdown_proven": false,
+    "flight_ready": false
+  },
+  "faults": {
+    "late": "goal age",
+    "extra": "extra goal",
+    "bad_pose": "invalid vector",
+    "handover": "unconfirmed handover",
+    "missing": "missing next goal",
+    "duplicate": "goal order",
+    "order": "goal order",
+    "spoof": "source",
+    "multi": "publisher set",
+    "clock": "clock gap/order",
+    "stalled": "clock stalled",
+    "local": "local stale",
+    "lio": "lio stale",
+    "truth": "truth stale",
+    "outside": "outside",
+    "collision": "clearance",
+    "marker": "marker proximity",
+    "speed": "incomplete stream",
+    "inactive": "incomplete stream",
+    "spline": "incomplete stream",
+    "not_arrived": "incomplete stream"
+  }
+}

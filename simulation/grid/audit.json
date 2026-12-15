@@ -1,0 +1,171 @@
+{
+  "offline_pass": true,
+  "flight_ready": false,
+  "executed": false,
+  "scope": "indoor wide: roslaunch parameter/XML-RPC + nominal geometry only",
+  "blockers": [
+    "no reliable controller end signal; invalid marker does not stop reads",
+    "single-goal observer incompatible; independent stop guard required"
+  ],
+  "valid_goals": 6,
+  "invalid_markers": 1,
+  "radius_m": 0.35,
+  "minimum_m": 0.2,
+  "path_m": 12.6,
+  "legs": [
+    {
+      "leg": 1,
+      "start": [
+        0,
+        0,
+        1.5
+      ],
+      "end": [
+        0.0,
+        -0.7,
+        1.5
+      ],
+      "length_m": 0.7,
+      "net_m": 1.15,
+      "by_box_m": {
+        "west_wall": 1.45,
+        "east_wall": 10.45,
+        "north_wall": 3.45,
+        "south_wall": 2.75,
+        "parcel_block": 2.157987,
+        "partition": 6.175335,
+        "floor": 1.15
+      }
+    },
+    {
+      "leg": 2,
+      "start": [
+        0.0,
+        -0.7,
+        1.5
+      ],
+      "end": [
+        3.5,
+        -0.7,
+        1.5
+      ],
+      "length_m": 3.5,
+      "net_m": 0.65,
+      "by_box_m": {
+        "west_wall": 1.45,
+        "east_wall": 6.95,
+        "north_wall": 4.15,
+        "south_wall": 2.75,
+        "parcel_block": 0.65,
+        "partition": 3.337818,
+        "floor": 1.15
+      }
+    },
+    {
+      "leg": 3,
+      "start": [
+        3.5,
+        -0.7,
+        1.5
+      ],
+      "end": [
+        3.5,
+        0.0,
+        1.5
+      ],
+      "length_m": 0.7,
+      "net_m": 0.930625,
+      "by_box_m": {
+        "west_wall": 4.95,
+        "east_wall": 6.95,
+        "north_wall": 3.45,
+        "south_wall": 2.75,
+        "parcel_block": 0.930625,
+        "partition": 2.925668,
+        "floor": 1.15
+      }
+    },
+    {
+      "leg": 4,
+      "start": [
+        3.5,
+        0.0,
+        1.5
+      ],
+      "end": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "length_m": 3.5,
+      "net_m": 1.15,
+      "by_box_m": {
+        "west_wall": 1.45,
+        "east_wall": 6.95,
+        "north_wall": 3.45,
+        "south_wall": 3.45,
+        "parcel_block": 1.35,
+        "partition": 2.925668,
+        "floor": 1.15
+      }
+    },
+    {
+      "leg": 5,
+      "start": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "end": [
+        0.0,
+        0.7,
+        1.5
+      ],
+      "length_m": 0.7,
+      "net_m": 1.15,
+      "by_box_m": {
+        "west_wall": 1.45,
+        "east_wall": 10.45,
+        "north_wall": 2.75,
+        "south_wall": 3.45,
+        "parcel_block": 2.51007,
+        "partition": 6.028871,
+        "floor": 1.15
+      }
+    },
+    {
+      "leg": 6,
+      "start": [
+        0.0,
+        0.7,
+        1.5
+      ],
+      "end": [
+        3.5,
+        0.7,
+        1.5
+      ],
+      "length_m": 3.5,
+      "net_m": 1.15,
+      "by_box_m": {
+        "west_wall": 1.45,
+        "east_wall": 6.95,
+        "north_wall": 2.75,
+        "south_wall": 4.15,
+        "parcel_block": 2.05,
+        "partition": 2.623214,
+        "floor": 1.15
+      }
+    }
+  ],
+  "sources": {
+    "simulation/grid/wide.yaml": "aaf3104251ede8f4f79aaaa1826abdd99602424ca9bab27e718edf81b4350fa8",
+    "simulation/launch/original.launch": "3e4ae3ab2e9a840772b42b4fccf29c2734b705110228eec0839ac846a062517e",
+    "src/controller/src/offb_NAV.cpp": "816243aaccd2573d0409245ade07f29135b87c570cd893831f271a343c5f3026",
+    "simulation/worlds/indoor.world": "1486a9dc416173dfdaa31393bb6103950a0812b71c869982584f2e0117eeeaff",
+    "simulation/launch/wide.json": "63750b262d790fdfef117aef567abe921a97203d58d23acecbd2a788c8625757",
+    "simulation/adapters/prepare_scene.py": "2dd56c300d6728eb9afba3f31344e8af1041f84dfaa5578a177c922803a0d5fb",
+    "simulation/metrics/proposed.json": "4dc68f6475e38c3a074aa4c3230a76845d730da6dd9911f7584f8205490a0e5f",
+    "simulation/grid/check.py": "cb4bebc9435fcb29a0685a78d038a7c10d883f9312647ef81c2b8e7657241a0f"
+  }
+}
