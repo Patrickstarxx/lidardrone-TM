@@ -4,6 +4,7 @@ import rospy
 from sensor_msgs.msg import Imu, PointCloud, PointCloud2, PointField
 from sensor_msgs.point_cloud2 import create_cloud
 from adapter import NS, bridge, inertial, valid
+from mid360 import MIN_ANGLE, ROWS, ROW_STEP
 
 FIELDS = [PointField(name, 4*i, PointField.FLOAT32, 1)
           for i, name in enumerate(('x', 'y', 'z', 'intensity', 'time'))]
@@ -19,9 +20,9 @@ def sector(raw, second, offset):
     for i, p in enumerate(raw.points):
         if (p.y >= 0) != second or not .101 < math.hypot(p.x, p.y, p.z) < 19.99:
             continue
-        elev = math.degrees(math.atan2(p.z, math.hypot(p.x, p.y)))
-        ring = round((elev + 25) * 32 / 50)
-        if not 0 <= ring <= 32:
+        elev = math.atan2(p.z, math.hypot(p.x, p.y))
+        ring = round((elev - MIN_ANGLE) / ROW_STEP)
+        if not 0 <= ring < ROWS:
             raise ValueError('Unexpected vertical field of view')
         value = intensity[i] if intensity is not None else 0.
         if math.isfinite(value):
@@ -30,11 +31,12 @@ def sector(raw, second, offset):
 
 
 class Pair:
-    def __init__(self):
+    def __init__(self, start_at=0.):
+        self.start_at = rospy.Time.from_sec(start_at)
         self.first = None
 
     def __call__(self, raw):
-        if not valid(raw, 'lidar_link'):
+        if not valid(raw, 'lidar_link') or raw.header.stamp < self.start_at:
             return
         if self.first is None:
             self.first = raw
@@ -55,6 +57,10 @@ if __name__ == '__main__':
     rospy.init_node('timed_sensors')
     if not rospy.get_param('/use_sim_time', False):
         raise SystemExit('Simulation time required')
-    subscriptions = [bridge('raw/cloud', PointCloud, 'timed', PointCloud2, Pair()),
+    # Optional startup order for the isolated SITL launcher. Allow the recorder
+    # and FAST-LIO to subscribe before the first complete pair. Leave IMU,
+    # all source timestamps, and both exposures in each pair untouched.
+    pair = Pair(rospy.get_param('~first_cloud_at', 0.))
+    subscriptions = [bridge('raw/cloud', PointCloud, 'timed', PointCloud2, pair),
                      bridge('raw/imu', Imu, 'imu', Imu, inertial)]
     rospy.spin()

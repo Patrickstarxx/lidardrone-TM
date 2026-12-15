@@ -1,0 +1,22 @@
+asset,title,version,origin,license,triangles,collisions,instances
+site,"Concrete apron, roads and start zones",1.1,original procedural mesh,CC0-1.0,2578,1,1
+warehouse_a,Warehouse A1,1.1,original procedural mesh,CC0-1.0,5090,117,1
+warehouse_b,Warehouse A2,1.1,original procedural mesh,CC0-1.0,5090,117,1
+dispatch,Dispatch hall D3 and loading dock,1.1,original procedural mesh,CC0-1.0,1730,68,1
+office,Office with roof plant,1.1,original procedural mesh,CC0-1.0,1398,61,1
+gatehouse,Guardhouse,1.1,original procedural mesh,CC0-1.0,162,6,1
+entry,Open barriers,1.1,original procedural mesh,CC0-1.0,336,8,1
+guardrails,Yellow rails and safety posts,1.1,original procedural mesh,CC0-1.0,1788,31,1
+fence,Masonry and steel perimeter,1.1,original procedural mesh,CC0-1.0,11820,1,1
+planting,Raised planters and shrubs,1.1,original procedural mesh,CC0-1.0,4668,1,1
+light,LED street light,1.1,original procedural mesh,CC0-1.0,160,5,9
+tree,Broadleaf tree,1.1,original procedural mesh,CC0-1.0,480,1,59
+blue_container,Blue 20 ft shipping container,1.1,original procedural mesh,CC0-1.0,1652,15,1
+red_container,Oxide red 20 ft shipping container,1.1,original procedural mesh,CC0-1.0,1652,15,1
+white_container,White 20 ft shipping container,1.1,original procedural mesh,CC0-1.0,1652,15,1
+forklift,Counterbalance forklift,1.1,original procedural mesh,CC0-1.0,2260,45,1
+truck,Two-axle box truck,1.1,original procedural mesh,CC0-1.0,2628,40,1
+freight,Strapped cartons on timber pallet,1.1,original procedural mesh,CC0-1.0,504,6,9
+pallets,Stack of five timber pallets,1.1,original procedural mesh,CC0-1.0,1320,1,4
+jack,Hand pallet truck,1.1,original procedural mesh,CC0-1.0,292,9,2
+atlas.png,2048x2048 RGB atlas shared by all models,1.1,tools/atlas.py,CC0-1.0,0,0,1

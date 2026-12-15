@@ -1,0 +1,989 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.6">
+  <model name="delivery_quad">
+    <link name="base_link">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0 0.0 0.0126181601 0 0 0</pose>
+        <mass>1.462</mass>
+        <inertia>
+          <ixx>0.0054786829</ixx>
+          <iyy>0.0056140246</iyy>
+          <izz>0.004280321</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="computer">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/nuc.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.53333 0.6 0.65098 1</ambient>
+          <diffuse>0.53333 0.6 0.65098 1</diffuse>
+        </material>
+      </visual>
+      <visual name="pad">
+        <pose>0 0 -0.0325 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/FC_Pad.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.10588 0.15294 0.19608 1</ambient>
+          <diffuse>0.10588 0.15294 0.19608 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_0">
+        <pose>-0.0205 -0.0465 -0.0325 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_30.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_1">
+        <pose>-0.0205 0.0465 -0.0325 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_30.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_2">
+        <pose>0.0205 -0.0465 -0.0325 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_30.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_3">
+        <pose>0.0205 0.0465 -0.0325 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_30.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_4">
+        <pose>-0.027320508 -0.03 -0.075 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_40.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_5">
+        <pose>-0.027320508 0.03 -0.075 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_40.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_6">
+        <pose>0.027320508 -0.03 -0.075 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_40.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <visual name="post_7">
+        <pose>0.027320508 0.03 -0.075 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Spacer_40.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.85882 0.65098 0.28235 1</ambient>
+          <diffuse>0.85882 0.65098 0.28235 1</diffuse>
+        </material>
+      </visual>
+      <collision name="body">
+        <pose>0 0 0.02625 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.137 .136 .0575</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="scanner">
+        <pose>0 0 0.08675 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0418</radius>
+            <length>0.0635</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="fc">
+        <pose>0 0 -0.0255 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.070 .106 .019</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="battery_plate">
+        <pose>0 0 -0.07625 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.0811 .0685 .0025</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="d435_mount">
+        <pose>0.079 0 0.04 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.037 .101 .026</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="pcb_mount">
+        <pose>0 0.052 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.082 .026 .048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="arm_2">
+        <pose>0.0589255651 0.0589255651 0.0025 0 0 0.785398163</pose>
+        <geometry>
+          <box>
+            <size>0.085 0.015 0.005</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="motor_2">
+        <pose>0.0883883476 0.0883883476 -0.01525 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0138</radius>
+            <length>0.0305</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="arm_0">
+        <pose>0.0589255651 -0.0589255651 0.0025 0 0 -0.785398163</pose>
+        <geometry>
+          <box>
+            <size>0.085 0.015 0.005</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="motor_0">
+        <pose>0.0883883476 -0.0883883476 -0.01525 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0138</radius>
+            <length>0.0305</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="arm_3">
+        <pose>-0.0589255651 -0.0589255651 0.0025 0 0 -2.35619449</pose>
+        <geometry>
+          <box>
+            <size>0.085 0.015 0.005</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="motor_3">
+        <pose>-0.0883883476 -0.0883883476 -0.01525 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0138</radius>
+            <length>0.0305</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="arm_1">
+        <pose>-0.0589255651 0.0589255651 0.0025 0 0 2.35619449</pose>
+        <geometry>
+          <box>
+            <size>0.085 0.015 0.005</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="motor_1">
+        <pose>-0.0883883476 0.0883883476 -0.01525 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0138</radius>
+            <length>0.0305</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="Frame_250">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Frame_250.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.18824 0.23922 0.29412 1</ambient>
+          <diffuse>0.18824 0.23922 0.29412 1</diffuse>
+        </material>
+      </visual>
+      <visual name="FC_plate">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/FC_plate.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.2549 0.34118 0.40784 1</ambient>
+          <diffuse>0.2549 0.34118 0.40784 1</diffuse>
+        </material>
+      </visual>
+      <visual name="Battery_plate">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Battery_plate.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.27451 0.3451 0.39608 1</ambient>
+          <diffuse>0.27451 0.3451 0.39608 1</diffuse>
+        </material>
+      </visual>
+      <visual name="NUC_top">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/NUC_top.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.16078 0.21961 0.27059 1</ambient>
+          <diffuse>0.16078 0.21961 0.27059 1</diffuse>
+        </material>
+      </visual>
+      <visual name="NUC_cover">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/NUC_cover.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.21569 0.37647 0.50588 1</ambient>
+          <diffuse>0.21569 0.37647 0.50588 1</diffuse>
+        </material>
+      </visual>
+      <visual name="D435_mount">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/D435_mount.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.15686 0.49412 0.59216 1</ambient>
+          <diffuse>0.15686 0.49412 0.59216 1</diffuse>
+        </material>
+      </visual>
+      <visual name="PCB_bracket">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/PCB_bracket.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.08235 0.53725 0.46667 1</ambient>
+          <diffuse>0.08235 0.53725 0.46667 1</diffuse>
+        </material>
+      </visual>
+      <visual name="controller_00A489">
+        <pose>0 0 -0.0305 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/V5_Nano_00A489.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.0 0.64314 0.53725 1</ambient>
+          <diffuse>0.0 0.64314 0.53725 1</diffuse>
+        </material>
+      </visual>
+      <visual name="controller_152738">
+        <pose>0 0 -0.0305 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/V5_Nano_152738.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.08235 0.15294 0.21961 1</ambient>
+          <diffuse>0.08235 0.15294 0.21961 1</diffuse>
+        </material>
+      </visual>
+      <visual name="controller_FFCE54">
+        <pose>0 0 -0.0305 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/V5_Nano_FFCE54.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1.0 0.80784 0.32941 1</ambient>
+          <diffuse>1.0 0.80784 0.32941 1</diffuse>
+        </material>
+      </visual>
+      <visual name="lidar_103140">
+        <pose>0 0 0.055 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/MID_360_103140.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.06275 0.19216 0.25098 1</ambient>
+          <diffuse>0.06275 0.19216 0.25098 1</diffuse>
+        </material>
+      </visual>
+      <visual name="lidar_172E3E">
+        <pose>0 0 0.055 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/MID_360_172E3E.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.0902 0.18039 0.24314 1</ambient>
+          <diffuse>0.0902 0.18039 0.24314 1</diffuse>
+        </material>
+      </visual>
+      <visual name="lidar_586F82">
+        <pose>0 0 0.055 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/MID_360_586F82.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.3451 0.43529 0.5098 1</ambient>
+          <diffuse>0.3451 0.43529 0.5098 1</diffuse>
+        </material>
+      </visual>
+      <visual name="lidar_ABBCC9">
+        <pose>0 0 0.055 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/MID_360_ABBCC9.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.67059 0.73725 0.78824 1</ambient>
+          <diffuse>0.67059 0.73725 0.78824 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_2_273645">
+        <pose>0.0883883476 0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_273645.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.15294 0.21176 0.27059 1</ambient>
+          <diffuse>0.15294 0.21176 0.27059 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_2_B6C5D2">
+        <pose>0.0883883476 0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_B6C5D2.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.71373 0.77255 0.82353 1</ambient>
+          <diffuse>0.71373 0.77255 0.82353 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_2_DC7627">
+        <pose>0.0883883476 0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_DC7627.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.86275 0.46275 0.15294 1</ambient>
+          <diffuse>0.86275 0.46275 0.15294 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_0_273645">
+        <pose>0.0883883476 -0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_273645.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.15294 0.21176 0.27059 1</ambient>
+          <diffuse>0.15294 0.21176 0.27059 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_0_B6C5D2">
+        <pose>0.0883883476 -0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_B6C5D2.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.71373 0.77255 0.82353 1</ambient>
+          <diffuse>0.71373 0.77255 0.82353 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_0_DC7627">
+        <pose>0.0883883476 -0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_DC7627.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.86275 0.46275 0.15294 1</ambient>
+          <diffuse>0.86275 0.46275 0.15294 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_3_273645">
+        <pose>-0.0883883476 -0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_273645.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.15294 0.21176 0.27059 1</ambient>
+          <diffuse>0.15294 0.21176 0.27059 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_3_B6C5D2">
+        <pose>-0.0883883476 -0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_B6C5D2.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.71373 0.77255 0.82353 1</ambient>
+          <diffuse>0.71373 0.77255 0.82353 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_3_DC7627">
+        <pose>-0.0883883476 -0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_DC7627.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.86275 0.46275 0.15294 1</ambient>
+          <diffuse>0.86275 0.46275 0.15294 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_1_273645">
+        <pose>-0.0883883476 0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_273645.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.15294 0.21176 0.27059 1</ambient>
+          <diffuse>0.15294 0.21176 0.27059 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_1_B6C5D2">
+        <pose>-0.0883883476 0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_B6C5D2.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.71373 0.77255 0.82353 1</ambient>
+          <diffuse>0.71373 0.77255 0.82353 1</diffuse>
+        </material>
+      </visual>
+      <visual name="motor_1_DC7627">
+        <pose>-0.0883883476 0.0883883476 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Motor_2207_DC7627.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.86275 0.46275 0.15294 1</ambient>
+          <diffuse>0.86275 0.46275 0.15294 1</diffuse>
+        </material>
+      </visual>
+      <collision name="battery_c">
+        <pose>0 0 -0.055 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.074 0.048 0.036</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="battery_v">
+        <pose>0 0 -0.055 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.074 0.048 0.036</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.16 .18 .21 1</ambient>
+          <diffuse>.16 .18 .21 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="imu_link">
+      <pose>0 0 -0.0235 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-07</ixx>
+          <iyy>1e-07</iyy>
+          <izz>1e-07</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="imu_link_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>imu_link</child>
+    </joint>
+    <link name="lidar_mount">
+      <pose>0 0 0.101 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-07</ixx>
+          <iyy>1e-07</iyy>
+          <izz>1e-07</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="lidar_mount_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_mount</child>
+    </joint>
+    <link name="camera_mount">
+      <pose>0.079 0 0.04 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-07</ixx>
+          <iyy>1e-07</iyy>
+          <izz>1e-07</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+    <joint name="camera_mount_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>camera_mount</child>
+    </joint>
+    <link name="rotor_0">
+      <pose>0.08838834764831843 -0.08838834764831843 -0.0235 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>3.01e-06</ixx>
+          <iyy>3.01e-06</iyy>
+          <izz>6e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="blade">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Prop_CCW.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.0 0.67059 0.76078 1</ambient>
+          <diffuse>0.0 0.67059 0.76078 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_0_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_0</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+      </axis>
+    </joint>
+    <link name="rotor_1">
+      <pose>-0.08838834764831843 0.08838834764831843 -0.0235 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>3.01e-06</ixx>
+          <iyy>3.01e-06</iyy>
+          <izz>6e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="blade">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Prop_CCW.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.0 0.67059 0.76078 1</ambient>
+          <diffuse>0.0 0.67059 0.76078 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_1_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_1</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+      </axis>
+    </joint>
+    <link name="rotor_2">
+      <pose>0.08838834764831843 0.08838834764831843 -0.0235 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>3.01e-06</ixx>
+          <iyy>3.01e-06</iyy>
+          <izz>6e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="blade">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Prop_CW.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1.0 0.45882 0.16863 1</ambient>
+          <diffuse>1.0 0.45882 0.16863 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_2_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_2</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+      </axis>
+    </joint>
+    <link name="rotor_3">
+      <pose>-0.08838834764831843 -0.08838834764831843 -0.0235 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.005</mass>
+        <inertia>
+          <ixx>3.01e-06</ixx>
+          <iyy>3.01e-06</iyy>
+          <izz>6e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="blade">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://delivery_quad/meshes/Prop_CW.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>1.0 0.45882 0.16863 1</ambient>
+          <diffuse>1.0 0.45882 0.16863 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <joint name="rotor_3_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>rotor_3</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+      </axis>
+    </joint>
+    <model name="gps0">
+      <pose>0 0 0.055 0 0 0</pose>
+      <link name="link">
+        <pose>0 0 0 0 0 0</pose>
+        <inertial>
+          <pose>0 0 0 0 0 0</pose>
+          <mass>0.015</mass>
+          <inertia>
+            <ixx>1e-05</ixx>
+            <iyy>1e-05</iyy>
+            <izz>1e-05</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <sensor name="gps" type="gps">
+          <always_on>true</always_on>
+          <update_rate>5</update_rate>
+          <plugin name="gps_plugin" filename="libgazebo_gps_plugin.so">
+            <robotNamespace />
+            <topic>gps0</topic>
+            <gpsNoise>true</gpsNoise>
+            <gpsXYRandomWalk>2</gpsXYRandomWalk>
+            <gpsZRandomWalk>4</gpsZRandomWalk>
+            <gpsXYNoiseDensity>0.0002</gpsXYNoiseDensity>
+            <gpsZNoiseDensity>0.0004</gpsZNoiseDensity>
+            <gpsVXYNoiseDensity>0.2</gpsVXYNoiseDensity>
+            <gpsVZNoiseDensity>0.4</gpsVZNoiseDensity>
+          </plugin>
+        </sensor>
+      </link>
+    </model>
+    <joint name="gps0_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>gps0::link</child>
+    </joint>
+    <plugin name="multirotor" filename="libgazebo_multirotor_base_plugin.so">
+      <robotNamespace />
+      <linkName>base_link</linkName>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+    <plugin name="motor_0" filename="libgazebo_motor_model.so">
+      <robotNamespace />
+      <jointName>rotor_0_joint</jointName>
+      <linkName>rotor_0</linkName>
+      <turningDirection>ccw</turningDirection>
+      <reversible>false</reversible>
+      <timeConstantUp>0.025</timeConstantUp>
+      <timeConstantDown>0.04</timeConstantDown>
+      <maxRotVelocity>2200</maxRotVelocity>
+      <motorConstant>1.8e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>/gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>0</motorNumber>
+      <rotorDragCoefficient>8e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>/motor_speed/0</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+    <plugin name="motor_1" filename="libgazebo_motor_model.so">
+      <robotNamespace />
+      <jointName>rotor_1_joint</jointName>
+      <linkName>rotor_1</linkName>
+      <turningDirection>ccw</turningDirection>
+      <reversible>false</reversible>
+      <timeConstantUp>0.025</timeConstantUp>
+      <timeConstantDown>0.04</timeConstantDown>
+      <maxRotVelocity>2200</maxRotVelocity>
+      <motorConstant>1.8e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>/gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>1</motorNumber>
+      <rotorDragCoefficient>8e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>/motor_speed/1</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+    <plugin name="motor_2" filename="libgazebo_motor_model.so">
+      <robotNamespace />
+      <jointName>rotor_2_joint</jointName>
+      <linkName>rotor_2</linkName>
+      <turningDirection>cw</turningDirection>
+      <reversible>false</reversible>
+      <timeConstantUp>0.025</timeConstantUp>
+      <timeConstantDown>0.04</timeConstantDown>
+      <maxRotVelocity>2200</maxRotVelocity>
+      <motorConstant>1.8e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>/gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>2</motorNumber>
+      <rotorDragCoefficient>8e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>/motor_speed/2</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+    <plugin name="motor_3" filename="libgazebo_motor_model.so">
+      <robotNamespace />
+      <jointName>rotor_3_joint</jointName>
+      <linkName>rotor_3</linkName>
+      <turningDirection>cw</turningDirection>
+      <reversible>false</reversible>
+      <timeConstantUp>0.025</timeConstantUp>
+      <timeConstantDown>0.04</timeConstantDown>
+      <maxRotVelocity>2200</maxRotVelocity>
+      <motorConstant>1.8e-06</motorConstant>
+      <momentConstant>0.016</momentConstant>
+      <commandSubTopic>/gazebo/command/motor_speed</commandSubTopic>
+      <motorNumber>3</motorNumber>
+      <rotorDragCoefficient>8e-05</rotorDragCoefficient>
+      <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+      <motorSpeedPubTopic>/motor_speed/3</motorSpeedPubTopic>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+    <plugin name="groundtruth" filename="libgazebo_groundtruth_plugin.so">
+      <robotNamespace />
+    </plugin>
+    <plugin name="magnetometer" filename="libgazebo_magnetometer_plugin.so">
+      <robotNamespace />
+      <pubRate>100</pubRate>
+      <noiseDensity>0.0004</noiseDensity>
+      <randomWalk>6.4e-06</randomWalk>
+      <biasCorrelationTime>600</biasCorrelationTime>
+      <magTopic>/mag</magTopic>
+    </plugin>
+    <plugin name="barometer" filename="libgazebo_barometer_plugin.so">
+      <robotNamespace />
+      <pubRate>50</pubRate>
+      <baroTopic>/baro</baroTopic>
+      <baroDriftPaPerSec>0</baroDriftPaPerSec>
+    </plugin>
+    <plugin name="imu" filename="libgazebo_imu_plugin.so">
+      <robotNamespace />
+      <linkName>imu_link</linkName>
+      <imuTopic>/imu</imuTopic>
+    </plugin>
+    <plugin name="mavlink_interface" filename="libgazebo_mavlink_interface.so">
+      <robotNamespace />
+      <imuSubTopic>/imu</imuSubTopic>
+      <magSubTopic>/mag</magSubTopic>
+      <baroSubTopic>/baro</baroSubTopic>
+      <mavlink_addr>INADDR_ANY</mavlink_addr>
+      <mavlink_tcp_port>4560</mavlink_tcp_port>
+      <mavlink_udp_port>14560</mavlink_udp_port>
+      <serialEnabled>false</serialEnabled>
+      <hil_mode>false</hil_mode>
+      <qgc_addr>127.0.0.1</qgc_addr>
+      <qgc_udp_port>14550</qgc_udp_port>
+      <sdk_addr>127.0.0.1</sdk_addr>
+      <sdk_udp_port>14540</sdk_udp_port>
+      <hil_state_level>0</hil_state_level>
+      <send_vision_estimation>0</send_vision_estimation>
+      <send_odometry>1</send_odometry>
+      <enable_lockstep>1</enable_lockstep>
+      <use_tcp>1</use_tcp>
+      <motorSpeedCommandPubTopic>/gazebo/command/motor_speed</motorSpeedCommandPubTopic>
+      <control_channels>
+        <channel name="rotor0">
+          <input_index>0</input_index>
+          <input_offset>0</input_offset>
+          <input_scaling>2100</input_scaling>
+          <zero_position_disarmed>0</zero_position_disarmed>
+          <zero_position_armed>100</zero_position_armed>
+          <joint_control_type>velocity</joint_control_type>
+        </channel>
+        <channel name="rotor1">
+          <input_index>1</input_index>
+          <input_offset>0</input_offset>
+          <input_scaling>2100</input_scaling>
+          <zero_position_disarmed>0</zero_position_disarmed>
+          <zero_position_armed>100</zero_position_armed>
+          <joint_control_type>velocity</joint_control_type>
+        </channel>
+        <channel name="rotor2">
+          <input_index>2</input_index>
+          <input_offset>0</input_offset>
+          <input_scaling>2100</input_scaling>
+          <zero_position_disarmed>0</zero_position_disarmed>
+          <zero_position_armed>100</zero_position_armed>
+          <joint_control_type>velocity</joint_control_type>
+        </channel>
+        <channel name="rotor3">
+          <input_index>3</input_index>
+          <input_offset>0</input_offset>
+          <input_scaling>2100</input_scaling>
+          <zero_position_disarmed>0</zero_position_disarmed>
+          <zero_position_armed>100</zero_position_armed>
+          <joint_control_type>velocity</joint_control_type>
+        </channel>
+      </control_channels>
+    </plugin>
+  </model>
+</sdf>

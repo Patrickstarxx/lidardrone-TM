@@ -1,0 +1,835 @@
+{
+  "reference": "DAE triangle slices, two-sided, coplanar faces omitted, 80 m cap",
+  "ray_mesh": {
+    "directions": 9360,
+    "within_15cm": 9344,
+    "over_1m": 3,
+    "median_m": 0.0,
+    "max_m": 11.377378,
+    "p90_m": 0.005587,
+    "p95_m": 0.008204,
+    "p99_m": 0.049293
+  },
+  "gpu_mesh": {
+    "directions": 9360,
+    "within_15cm": 9277,
+    "over_1m": 58,
+    "median_m": 0.000824,
+    "max_m": 74.245257,
+    "p90_m": 0.008631,
+    "p95_m": 0.017047,
+    "p99_m": 0.112681
+  },
+  "stations": {
+    "a1": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 720,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.019136,
+        "p90_m": 1e-06,
+        "p95_m": 3e-06,
+        "p99_m": 0.002577
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 718,
+        "over_1m": 0,
+        "median_m": 0.000718,
+        "max_m": 0.186348,
+        "p90_m": 0.006249,
+        "p95_m": 0.012032,
+        "p99_m": 0.054791
+      }
+    },
+    "main": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 719,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.234282,
+        "p90_m": 0.001748,
+        "p95_m": 0.009024,
+        "p99_m": 0.077653
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 716,
+        "over_1m": 2,
+        "median_m": 0.001368,
+        "max_m": 15.38355,
+        "p90_m": 0.011986,
+        "p95_m": 0.0206,
+        "p99_m": 0.07387
+      }
+    },
+    "dock": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 719,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.987544,
+        "p90_m": 0.006242,
+        "p95_m": 0.021767,
+        "p99_m": 0.052165
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 717,
+        "over_1m": 1,
+        "median_m": 0.000937,
+        "max_m": 10.482584,
+        "p90_m": 0.006507,
+        "p95_m": 0.008606,
+        "p99_m": 0.026224
+      }
+    },
+    "road": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 719,
+        "over_1m": 1,
+        "median_m": 0.0,
+        "max_m": 11.377378,
+        "p90_m": 7e-06,
+        "p95_m": 0.006449,
+        "p99_m": 0.030997
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 714,
+        "over_1m": 2,
+        "median_m": 0.001168,
+        "max_m": 11.388429,
+        "p90_m": 0.013158,
+        "p95_m": 0.026446,
+        "p99_m": 0.101666
+      }
+    },
+    "start": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 719,
+        "over_1m": 1,
+        "median_m": 1e-06,
+        "max_m": 1.83238,
+        "p90_m": 0.005784,
+        "p95_m": 0.006472,
+        "p99_m": 0.011107
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 711,
+        "over_1m": 6,
+        "median_m": 0.001056,
+        "max_m": 13.25462,
+        "p90_m": 0.009526,
+        "p95_m": 0.021301,
+        "p99_m": 0.242016
+      }
+    },
+    "ground": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 720,
+        "over_1m": 0,
+        "median_m": 1e-06,
+        "max_m": 0.083254,
+        "p90_m": 3e-06,
+        "p95_m": 0.001532,
+        "p99_m": 0.017543
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 713,
+        "over_1m": 7,
+        "median_m": 0.00126,
+        "max_m": 57.786273,
+        "p90_m": 0.009517,
+        "p95_m": 0.016675,
+        "p99_m": 0.144773
+      }
+    },
+    "aisle2": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 720,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.021181,
+        "p90_m": 0.0,
+        "p95_m": 0.0,
+        "p99_m": 2e-06
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 709,
+        "over_1m": 10,
+        "median_m": 0.000597,
+        "max_m": 56.971729,
+        "p90_m": 0.010131,
+        "p95_m": 0.022689,
+        "p99_m": 36.988797
+      }
+    },
+    "road2": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 719,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.29575,
+        "p90_m": 0.004413,
+        "p95_m": 0.007325,
+        "p99_m": 0.052165
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 710,
+        "over_1m": 9,
+        "median_m": 0.000746,
+        "max_m": 57.872767,
+        "p90_m": 0.006633,
+        "p95_m": 0.013753,
+        "p99_m": 35.403375
+      }
+    },
+    "cargo": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 716,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.466139,
+        "p90_m": 0.008272,
+        "p95_m": 0.033937,
+        "p99_m": 0.066094
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 717,
+        "over_1m": 2,
+        "median_m": 0.00054,
+        "max_m": 74.245257,
+        "p90_m": 0.003265,
+        "p95_m": 0.006169,
+        "p99_m": 0.016894
+      }
+    },
+    "office": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 720,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.082088,
+        "p90_m": 0.010545,
+        "p95_m": 0.01325,
+        "p99_m": 0.05997
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 711,
+        "over_1m": 7,
+        "median_m": 0.001165,
+        "max_m": 70.9474,
+        "p90_m": 0.009076,
+        "p95_m": 0.016553,
+        "p99_m": 0.538329
+      }
+    },
+    "elevated": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 720,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.009271,
+        "p90_m": 0.0,
+        "p95_m": 0.0,
+        "p99_m": 6e-06
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 716,
+        "over_1m": 0,
+        "median_m": 0.000378,
+        "max_m": 0.296554,
+        "p90_m": 0.008328,
+        "p95_m": 0.017285,
+        "p99_m": 0.056254
+      }
+    },
+    "high": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 719,
+        "over_1m": 1,
+        "median_m": 0.0,
+        "max_m": 7.790061,
+        "p90_m": 0.006345,
+        "p95_m": 0.007154,
+        "p99_m": 0.008637
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 718,
+        "over_1m": 2,
+        "median_m": 0.00052,
+        "max_m": 39.925106,
+        "p90_m": 0.006294,
+        "p95_m": 0.010722,
+        "p99_m": 0.03197
+      }
+    },
+    "gate": {
+      "ray_mesh": {
+        "directions": 720,
+        "within_15cm": 714,
+        "over_1m": 0,
+        "median_m": 0.0,
+        "max_m": 0.445179,
+        "p90_m": 0.011483,
+        "p95_m": 0.041705,
+        "p99_m": 0.148096
+      },
+      "gpu_mesh": {
+        "directions": 720,
+        "within_15cm": 707,
+        "over_1m": 10,
+        "median_m": 0.000581,
+        "max_m": 62.155416,
+        "p90_m": 0.016826,
+        "p95_m": 0.036205,
+        "p99_m": 15.352842
+      }
+    }
+  },
+  "any_pair_over_1m": [
+    {
+      "station": "main",
+      "index": 406,
+      "nominal_deg": 23.0,
+      "mesh_model": "dispatch",
+      "mesh_m": 24.474424,
+      "ray_m": 24.472689,
+      "gpu_ray_m": 9.090874
+    },
+    {
+      "station": "main",
+      "index": 564,
+      "nominal_deg": 102.0,
+      "mesh_model": "warehouse_b",
+      "mesh_m": 19.539913,
+      "ray_m": 19.534181,
+      "gpu_ray_m": 21.215092
+    },
+    {
+      "station": "dock",
+      "index": 371,
+      "nominal_deg": 5.5,
+      "mesh_model": "office",
+      "mesh_m": 14.848359,
+      "ray_m": 14.848359,
+      "gpu_ray_m": 4.365775
+    },
+    {
+      "station": "road",
+      "index": 566,
+      "nominal_deg": 103.0,
+      "mesh_model": "guardrails",
+      "mesh_m": 15.892486,
+      "ray_m": 15.896242,
+      "gpu_ray_m": 22.046991
+    },
+    {
+      "station": "road",
+      "index": 577,
+      "nominal_deg": 108.5,
+      "mesh_model": "dispatch",
+      "mesh_m": 22.650483,
+      "ray_m": 11.273105,
+      "gpu_ray_m": 11.262054
+    },
+    {
+      "station": "start",
+      "index": 337,
+      "nominal_deg": -11.5,
+      "mesh_model": "fence",
+      "mesh_m": 33.869948,
+      "ray_m": 33.86995,
+      "gpu_ray_m": 38.007732
+    },
+    {
+      "station": "start",
+      "index": 376,
+      "nominal_deg": 8.0,
+      "mesh_model": "lamp_08",
+      "mesh_m": 59.569657,
+      "ray_m": 59.570382,
+      "gpu_ray_m": 61.312534
+    },
+    {
+      "station": "start",
+      "index": 385,
+      "nominal_deg": 12.5,
+      "mesh_model": "truck",
+      "mesh_m": 47.647945,
+      "ray_m": 45.815565,
+      "gpu_ray_m": 45.69141
+    },
+    {
+      "station": "start",
+      "index": 539,
+      "nominal_deg": 89.5,
+      "mesh_model": "warehouse_b",
+      "mesh_m": 34.372707,
+      "ray_m": 34.372707,
+      "gpu_ray_m": 33.174366
+    },
+    {
+      "station": "start",
+      "index": 553,
+      "nominal_deg": 96.5,
+      "mesh_model": "warehouse_a",
+      "mesh_m": 46.535556,
+      "ray_m": 46.529987,
+      "gpu_ray_m": 59.790176
+    },
+    {
+      "station": "start",
+      "index": 557,
+      "nominal_deg": 98.5,
+      "mesh_model": "warehouse_a",
+      "mesh_m": 38.563548,
+      "ray_m": 38.563548,
+      "gpu_ray_m": 36.970001
+    },
+    {
+      "station": "ground",
+      "index": 93,
+      "nominal_deg": -133.5,
+      "mesh_model": "guardrails",
+      "mesh_m": 3.072319,
+      "ray_m": 3.070406,
+      "gpu_ray_m": 16.408207
+    },
+    {
+      "station": "ground",
+      "index": 299,
+      "nominal_deg": -30.5,
+      "mesh_model": "entry",
+      "mesh_m": 22.213727,
+      "ray_m": 22.213727,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "ground",
+      "index": 303,
+      "nominal_deg": -28.5,
+      "mesh_model": "entry",
+      "mesh_m": 22.476813,
+      "ray_m": 22.476813,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "ground",
+      "index": 366,
+      "nominal_deg": 3.0,
+      "mesh_model": "fence",
+      "mesh_m": 55.986728,
+      "ray_m": 55.986729,
+      "gpu_ray_m": 54.269592
+    },
+    {
+      "station": "ground",
+      "index": 372,
+      "nominal_deg": 6.0,
+      "mesh_model": "fence",
+      "mesh_m": 56.217967,
+      "ray_m": 56.217969,
+      "gpu_ray_m": 42.081127
+    },
+    {
+      "station": "ground",
+      "index": 491,
+      "nominal_deg": 65.5,
+      "mesh_model": "planting",
+      "mesh_m": 4.097856,
+      "ray_m": 4.097855,
+      "gpu_ray_m": 5.49425
+    },
+    {
+      "station": "ground",
+      "index": 605,
+      "nominal_deg": 122.5,
+      "mesh_model": "warehouse_b",
+      "mesh_m": 5.928438,
+      "ray_m": 5.928438,
+      "gpu_ray_m": 4.18554
+    },
+    {
+      "station": "aisle2",
+      "index": 182,
+      "nominal_deg": -89.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 42.99181
+    },
+    {
+      "station": "aisle2",
+      "index": 184,
+      "nominal_deg": -88.0,
+      "mesh_model": "fence",
+      "mesh_m": 43.011203,
+      "ray_m": 43.011201,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "aisle2",
+      "index": 186,
+      "nominal_deg": -87.0,
+      "mesh_model": "fence",
+      "mesh_m": 42.929626,
+      "ray_m": 42.929623,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "aisle2",
+      "index": 524,
+      "nominal_deg": 82.0,
+      "mesh_model": "fence",
+      "mesh_m": 23.210891,
+      "ray_m": 23.210892,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "aisle2",
+      "index": 533,
+      "nominal_deg": 86.5,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 23.028271
+    },
+    {
+      "station": "aisle2",
+      "index": 542,
+      "nominal_deg": 91.0,
+      "mesh_model": "fence",
+      "mesh_m": 22.988501,
+      "ray_m": 22.988501,
+      "gpu_ray_m": 43.00705
+    },
+    {
+      "station": "aisle2",
+      "index": 558,
+      "nominal_deg": 99.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 23.273933
+    },
+    {
+      "station": "aisle2",
+      "index": 560,
+      "nominal_deg": 100.0,
+      "mesh_model": "tree_24",
+      "mesh_m": 35.161178,
+      "ray_m": 35.161179,
+      "gpu_ray_m": 23.337637
+    },
+    {
+      "station": "aisle2",
+      "index": 565,
+      "nominal_deg": 102.5,
+      "mesh_model": "fence",
+      "mesh_m": 23.571086,
+      "ray_m": 23.571088,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "aisle2",
+      "index": 572,
+      "nominal_deg": 106.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 23.910242
+    },
+    {
+      "station": "road2",
+      "index": 157,
+      "nominal_deg": -101.5,
+      "mesh_model": "warehouse_b",
+      "mesh_m": 16.050844,
+      "ray_m": 16.050844,
+      "gpu_ray_m": 14.93715
+    },
+    {
+      "station": "road2",
+      "index": 174,
+      "nominal_deg": -93.0,
+      "mesh_model": "fence",
+      "mesh_m": 44.045359,
+      "ray_m": 44.045358,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "road2",
+      "index": 188,
+      "nominal_deg": -86.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 44.091442
+    },
+    {
+      "station": "road2",
+      "index": 199,
+      "nominal_deg": -80.5,
+      "mesh_model": "fence",
+      "mesh_m": 44.596625,
+      "ray_m": 44.596623,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "road2",
+      "index": 521,
+      "nominal_deg": 80.5,
+      "mesh_model": "fence",
+      "mesh_m": 22.290708,
+      "ray_m": 22.290711,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "road2",
+      "index": 553,
+      "nominal_deg": 96.5,
+      "mesh_model": "fence",
+      "mesh_m": 22.127233,
+      "ray_m": 22.127234,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "road2",
+      "index": 555,
+      "nominal_deg": 97.5,
+      "mesh_model": "fence",
+      "mesh_m": 22.174704,
+      "ray_m": 22.174702,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "road2",
+      "index": 558,
+      "nominal_deg": 99.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 26.707811
+    },
+    {
+      "station": "road2",
+      "index": 566,
+      "nominal_deg": 103.0,
+      "mesh_model": "fence",
+      "mesh_m": 22.563288,
+      "ray_m": 22.56329,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "cargo",
+      "index": 160,
+      "nominal_deg": -100.0,
+      "mesh_model": "blue_container",
+      "mesh_m": 5.754743,
+      "ray_m": 5.751108,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "cargo",
+      "index": 186,
+      "nominal_deg": -87.0,
+      "mesh_model": "fence",
+      "mesh_m": 27.301417,
+      "ray_m": 27.301421,
+      "gpu_ray_m": 26.060015
+    },
+    {
+      "station": "office",
+      "index": 98,
+      "nominal_deg": -131.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 40.368973
+    },
+    {
+      "station": "office",
+      "index": 121,
+      "nominal_deg": -119.5,
+      "mesh_model": "fence",
+      "mesh_m": 35.315236,
+      "ray_m": 35.31524,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "office",
+      "index": 173,
+      "nominal_deg": -93.5,
+      "mesh_model": "fence",
+      "mesh_m": 30.541964,
+      "ray_m": 30.541962,
+      "gpu_ray_m": 28.642242
+    },
+    {
+      "station": "office",
+      "index": 277,
+      "nominal_deg": -41.5,
+      "mesh_model": "office",
+      "mesh_m": 9.0526,
+      "ray_m": 9.0526,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "office",
+      "index": 524,
+      "nominal_deg": 82.0,
+      "mesh_model": "fence",
+      "mesh_m": 35.833737,
+      "ray_m": 35.833733,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "office",
+      "index": 531,
+      "nominal_deg": 85.5,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 35.618355
+    },
+    {
+      "station": "office",
+      "index": 532,
+      "nominal_deg": 86.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 35.570866
+    },
+    {
+      "station": "high",
+      "index": 91,
+      "nominal_deg": -134.5,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 40.074894
+    },
+    {
+      "station": "high",
+      "index": 305,
+      "nominal_deg": -27.5,
+      "mesh_model": "tree_49",
+      "mesh_m": 36.258803,
+      "ray_m": 28.468742,
+      "gpu_ray_m": 28.458158
+    },
+    {
+      "station": "gate",
+      "index": 13,
+      "nominal_deg": -173.5,
+      "mesh_model": "fence",
+      "mesh_m": 36.289192,
+      "ray_m": 36.289189,
+      "gpu_ray_m": 35.149029
+    },
+    {
+      "station": "gate",
+      "index": 21,
+      "nominal_deg": -169.5,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 22.049875
+    },
+    {
+      "station": "gate",
+      "index": 26,
+      "nominal_deg": -167.0,
+      "mesh_model": "fence",
+      "mesh_m": 17.844584,
+      "ray_m": 17.844584,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "gate",
+      "index": 391,
+      "nominal_deg": 15.5,
+      "mesh_model": "fence",
+      "mesh_m": 33.192183,
+      "ray_m": 33.192185,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "gate",
+      "index": 414,
+      "nominal_deg": 27.0,
+      "mesh_model": "fence",
+      "mesh_m": 35.897597,
+      "ray_m": 35.897591,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "gate",
+      "index": 418,
+      "nominal_deg": 29.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 36.564598
+    },
+    {
+      "station": "gate",
+      "index": 507,
+      "nominal_deg": 73.5,
+      "mesh_model": "fence",
+      "mesh_m": 64.647209,
+      "ray_m": 64.647206,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "gate",
+      "index": 573,
+      "nominal_deg": 106.5,
+      "mesh_model": "fence",
+      "mesh_m": 64.647158,
+      "ray_m": 64.64716,
+      "gpu_ray_m": 80.0
+    },
+    {
+      "station": "gate",
+      "index": 704,
+      "nominal_deg": 172.0,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 48.457527
+    },
+    {
+      "station": "gate",
+      "index": 709,
+      "nominal_deg": 174.5,
+      "mesh_model": "range_limit",
+      "mesh_m": 80.0,
+      "ray_m": 80.0,
+      "gpu_ray_m": 48.212963
+    }
+  ]
+}

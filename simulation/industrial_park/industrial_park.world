@@ -1,0 +1,528 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="industrial_park">
+    <gravity>0 0 -9.81</gravity>
+    <physics type="ode" name="park_ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <scene>
+      <ambient>0.60 0.61 0.65 1</ambient>
+      <background>0.78 0.84 0.91 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+      <origin_visual>false</origin_visual>
+    </scene>
+    <light name="park_sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>15 -100 85 0 0 0</pose>
+      <diffuse>0.68 0.66 0.62 1</diffuse>
+      <specular>0.18 0.17 0.16 1</specular>
+      <attenuation>
+        <range>1200</range>
+        <constant>1</constant>
+        <linear>0</linear>
+        <quadratic>0</quadratic>
+      </attenuation>
+      <direction>-0.49 0.61 -0.86</direction>
+    </light>
+    <gui fullscreen="false">
+      <camera name="park_overview">
+        <pose>22 -55 39 0 0.492 1.523</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>perspective</projection_type>
+      </camera>
+    </gui>
+    <include>
+      <uri>model://tm_ip_site</uri>
+      <name>site</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_warehouse_a</uri>
+      <name>warehouse_a</name>
+      <pose>-6.5 30.5 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_warehouse_b</uri>
+      <name>warehouse_b</name>
+      <pose>11.5 30.5 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_dispatch</uri>
+      <name>dispatch</name>
+      <pose>35.8 44 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_office</uri>
+      <name>office</name>
+      <pose>59.3 29 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_gatehouse</uri>
+      <name>gatehouse</name>
+      <pose>42 -3 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_entry</uri>
+      <name>entry</name>
+      <pose>34 -5 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_guardrails</uri>
+      <name>guardrails</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_fence</uri>
+      <name>fence</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_planting</uri>
+      <name>planting</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_00</name>
+      <pose>-8.4 0.78 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_01</name>
+      <pose>17.87 9.34 0 0 0 3.141593</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_02</name>
+      <pose>26.31 28.7 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_03</name>
+      <pose>26 49 0 0 0 3.141593</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_04</name>
+      <pose>19.6 59 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_05</name>
+      <pose>49.2 59 0 0 0 3.141593</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_06</name>
+      <pose>53.3 42 0 0 0 3.141593</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_07</name>
+      <pose>45.1 -4.1 0 0 0 3.141593</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_light</uri>
+      <name>lamp_08</name>
+      <pose>64.3 8.7 0 0 0 3.141593</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_00</name>
+      <pose>-40.82714 63.360751 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_01</name>
+      <pose>-32.675661 63.786861 0 0 0 1.61</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_02</name>
+      <pose>-24.514972 66.992272 0 0 0 3.22</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_03</name>
+      <pose>-16.347265 65.633387 0 0 0 4.83</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_04</name>
+      <pose>-8.174824 62.823412 0 0 0 0.156815</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_05</name>
+      <pose>0 65 0 0 0 1.766815</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_06</name>
+      <pose>8.174824 67.176588 0 0 0 3.376815</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_07</name>
+      <pose>16.347265 64.366613 0 0 0 4.986815</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_08</name>
+      <pose>24.514972 63.007728 0 0 0 0.313629</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_09</name>
+      <pose>32.675661 66.213139 0 0 0 1.923629</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_10</name>
+      <pose>40.82714 66.639249 0 0 0 3.533629</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_11</name>
+      <pose>48.967345 63.30984 0 0 0 5.143629</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_12</name>
+      <pose>57.094365 63.852588 0 0 0 0.470444</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_13</name>
+      <pose>65.206469 67.024057 0 0 0 2.080444</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_14</name>
+      <pose>73.302128 65.558411 0 0 0 3.690444</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_15</name>
+      <pose>81.380039 62.813445 0 0 0 5.300444</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_16</name>
+      <pose>89.43914 65.077876 0 0 0 0.627259</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_17</name>
+      <pose>97.478625 67.163893 0 0 0 2.237259</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_18</name>
+      <pose>-36.089853 82.466327 0 0 0 3.847259</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_19</name>
+      <pose>-30.331553 74.441454 0 0 0 5.457259</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_20</name>
+      <pose>-24.706161 71.613364 0 0 0 0.784073</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_21</name>
+      <pose>-19.183836 79.726325 0 0 0 2.394073</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_22</name>
+      <pose>-13.726526 82.301718 0 0 0 4.004073</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_23</name>
+      <pose>-8.291 74.108541 0 0 0 5.614073</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_24</name>
+      <pose>-2.832294 71.788343 0 0 0 0.940888</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_25</name>
+      <pose>2.692713 80.053788 0 0 0 2.550888</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_26</name>
+      <pose>8.321857 82.116539 0 0 0 4.160888</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_27</name>
+      <pose>14.084681 73.786845 0 0 0 5.770888</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_28</name>
+      <pose>20.000078 71.983542 0 0 0 1.097703</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_29</name>
+      <pose>26.074788 80.369404 0 0 0 2.707703</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_30</name>
+      <pose>32.302859 81.91151 0 0 0 4.317703</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_31</name>
+      <pose>38.666124 73.477616 0 0 0 5.927703</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_32</name>
+      <pose>45.135644 72.198203 0 0 0 1.254518</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_33</name>
+      <pose>51.674018 80.671947 0 0 0 2.864518</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_34</name>
+      <pose>58.23836 81.687426 0 0 0 4.474518</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_35</name>
+      <pose>64.783714 73.182052 0 0 0 6.084518</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_36</name>
+      <pose>71.266638 72.431493 0 0 0 1.411332</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_37</name>
+      <pose>77.648663 80.960245 0 0 0 3.021332</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_38</name>
+      <pose>83.899355 81.445156 0 0 0 4.631332</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_39</name>
+      <pose>89.998747 72.9013 0 0 0 6.241332</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_40</name>
+      <pose>95.938919 72.682507 0 0 0 1.568147</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_41</name>
+      <pose>-20.669644 -3 0 0 0 3.178147</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_42</name>
+      <pose>-18.875903 6 0 0 0 4.788147</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_43</name>
+      <pose>-17.169626 15 0 0 0 0.114962</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_44</name>
+      <pose>-16.75341 24 0 0 0 1.724962</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_45</name>
+      <pose>-17.920607 33 0 0 0 3.334962</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_46</name>
+      <pose>-19.848569 42 0 0 0 4.944962</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_47</name>
+      <pose>-21.178453 51 0 0 0 0.271776</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_48</name>
+      <pose>70.330356 -3 0 0 0 1.881776</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_49</name>
+      <pose>72.124097 6 0 0 0 3.491776</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_50</name>
+      <pose>73.830374 15 0 0 0 5.101776</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_51</name>
+      <pose>74.24659 24 0 0 0 0.428591</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_52</name>
+      <pose>73.079393 33 0 0 0 2.038591</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_53</name>
+      <pose>71.151431 42 0 0 0 3.648591</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_54</name>
+      <pose>69.821547 51 0 0 0 5.258591</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_55</name>
+      <pose>-9 -7.3 0 0 0 0.585406</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_56</name>
+      <pose>12.24 -7.35 0 0 0 2.195406</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_57</name>
+      <pose>49.5 -7.46 0 0 0 3.805406</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_tree</uri>
+      <name>tree_58</name>
+      <pose>63.25 -7.26 0 0 0 5.415406</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_blue_container</uri>
+      <name>blue_container</name>
+      <pose>33.4 16.48 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_red_container</uri>
+      <name>red_container</name>
+      <pose>33.4 20.92 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_white_container</uri>
+      <name>white_container</name>
+      <pose>33.4 25.43 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_forklift</uri>
+      <name>forklift</name>
+      <pose>39.67 23.78 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_truck</uri>
+      <name>truck</name>
+      <pose>50.83 13.51 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_00</name>
+      <pose>41.66 19.57 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_01</name>
+      <pose>41.69 20.66 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_02</name>
+      <pose>41.66 19.57 1.32 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_03</name>
+      <pose>30.09 35.26 1.2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_04</name>
+      <pose>31.4 35.26 1.2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_05</name>
+      <pose>40.81 35.47 1.2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_06</name>
+      <pose>35.25 35.28 1.2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_07</name>
+      <pose>36.57 35.28 1.2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_freight</uri>
+      <name>freight_08</name>
+      <pose>0.86 18 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_pallets</uri>
+      <name>pallets_00</name>
+      <pose>41.72 15.58 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_pallets</uri>
+      <name>pallets_01</name>
+      <pose>41.72 16.66 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_pallets</uri>
+      <name>pallets_02</name>
+      <pose>41.72 15.58 0.785 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_pallets</uri>
+      <name>pallets_03</name>
+      <pose>38.8 35.3 1.2 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_jack</uri>
+      <name>jack_yard</name>
+      <pose>38.56 15.47 0 0 0 -0.22</pose>
+    </include>
+    <include>
+      <uri>model://tm_ip_jack</uri>
+      <name>jack_aisle</name>
+      <pose>0.9 16.22 0 0 0 1.570796</pose>
+    </include>
+  </world>
+</sdf>

@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="tm_ip_light">
+    <static>true</static>
+    <link name="body">
+      <visual name="exterior">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://tm_ip_site/meshes/light.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="c000">
+        <pose>0 0 0.11 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23</radius>
+            <length>0.22</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c001">
+        <pose>0 0 0.91 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.142</radius>
+            <length>1.382</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c002">
+        <pose>0 0 2.75 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.081</radius>
+            <length>2.302</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c003">
+        <pose>0 0 5.05 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.066</radius>
+            <length>2.302</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c004">
+        <pose>0.92 0 6.38 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.79 0.41 0.137</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

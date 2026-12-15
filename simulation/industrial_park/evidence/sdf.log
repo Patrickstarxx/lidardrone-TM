@@ -1,0 +1,3 @@
+PASS | 20 meshes | 98 static instances | 84664 triangles | 721 colliders
+PASS | 11 clear prisms | 25 visual/collision rays | worst difference 0.047 m
+Check complete

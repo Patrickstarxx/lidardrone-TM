@@ -1,0 +1,461 @@
+{
+  "status": "PASS",
+  "world": "industrial_park",
+  "meshes": 20,
+  "instances": 98,
+  "triangles": 84664,
+  "colliders": 721,
+  "primitives": 656,
+  "static_mesh_colliders": [
+    "fence",
+    "pallets_00",
+    "pallets_01",
+    "pallets_02",
+    "pallets_03",
+    "planting",
+    "tree_00",
+    "tree_01",
+    "tree_02",
+    "tree_03",
+    "tree_04",
+    "tree_05",
+    "tree_06",
+    "tree_07",
+    "tree_08",
+    "tree_09",
+    "tree_10",
+    "tree_11",
+    "tree_12",
+    "tree_13",
+    "tree_14",
+    "tree_15",
+    "tree_16",
+    "tree_17",
+    "tree_18",
+    "tree_19",
+    "tree_20",
+    "tree_21",
+    "tree_22",
+    "tree_23",
+    "tree_24",
+    "tree_25",
+    "tree_26",
+    "tree_27",
+    "tree_28",
+    "tree_29",
+    "tree_30",
+    "tree_31",
+    "tree_32",
+    "tree_33",
+    "tree_34",
+    "tree_35",
+    "tree_36",
+    "tree_37",
+    "tree_38",
+    "tree_39",
+    "tree_40",
+    "tree_41",
+    "tree_42",
+    "tree_43",
+    "tree_44",
+    "tree_45",
+    "tree_46",
+    "tree_47",
+    "tree_48",
+    "tree_49",
+    "tree_50",
+    "tree_51",
+    "tree_52",
+    "tree_53",
+    "tree_54",
+    "tree_55",
+    "tree_56",
+    "tree_57",
+    "tree_58"
+  ],
+  "collision_mesh_triangles": 50088,
+  "unique_collision_mesh_triangles": 18288,
+  "atlas": "2048x2048 RGB, PNG CRC/size checked",
+  "zones": {
+    "pad": [
+      -3.7,
+      3.7,
+      -3.7,
+      3.7,
+      10.0
+    ],
+    "robot": [
+      3.92,
+      6.48,
+      -1.66,
+      1.66,
+      3.0
+    ],
+    "robot_exit": [
+      3.92,
+      6.48,
+      1.66,
+      6.6,
+      3.0
+    ],
+    "side_exit": [
+      6.48,
+      11,
+      -1.1,
+      1.1,
+      2.0
+    ],
+    "aisle": [
+      1.75,
+      5.1,
+      6.5,
+      54.75,
+      3.5
+    ],
+    "main": [
+      18.6,
+      25.45,
+      6.5,
+      54.75,
+      3.8
+    ],
+    "south_link": [
+      -7.5,
+      52,
+      5.1,
+      8.1,
+      4.1
+    ],
+    "north_link": [
+      2.5,
+      49.5,
+      51.2,
+      58.2,
+      4.2
+    ],
+    "truck_lane": [
+      45.45,
+      49.0,
+      5.2,
+      54.75,
+      4.2
+    ],
+    "gate": [
+      30.15,
+      37.85,
+      -13.0,
+      7.9,
+      4.5
+    ],
+    "yard_front": [
+      25.3,
+      45.6,
+      9.0,
+      13.4,
+      3.6
+    ]
+  },
+  "rays": {
+    "aisle_w": {
+      "origin": [
+        2.5,
+        30,
+        1
+      ],
+      "direction": "-x",
+      "target": "warehouse_a",
+      "collision_m": 3.0,
+      "mesh_m": 3.0,
+      "mesh_error_m": 0.0
+    },
+    "aisle_e": {
+      "origin": [
+        2.5,
+        30,
+        1
+      ],
+      "direction": "+x",
+      "target": "warehouse_b",
+      "collision_m": 3.0,
+      "mesh_m": 3.0,
+      "mesh_error_m": 0.0
+    },
+    "bollard": {
+      "origin": [
+        2.5,
+        27.77,
+        0.65
+      ],
+      "direction": "-x",
+      "target": "warehouse_a",
+      "collision_m": 2.5585,
+      "mesh_m": 2.555,
+      "mesh_error_m": 0.0035
+    },
+    "box_blue": {
+      "origin": [
+        33.52,
+        12,
+        1.3
+      ],
+      "direction": "+y",
+      "target": "blue_container",
+      "collision_m": 3.278,
+      "mesh_m": 3.272,
+      "mesh_error_m": 0.006
+    },
+    "box_red": {
+      "origin": [
+        28.99,
+        20.92,
+        1.31
+      ],
+      "direction": "+x",
+      "target": "red_container",
+      "collision_m": 1.373,
+      "mesh_m": 1.388,
+      "mesh_error_m": 0.015
+    },
+    "box_white": {
+      "origin": [
+        33.52,
+        28.9,
+        1.31
+      ],
+      "direction": "-y",
+      "target": "white_container",
+      "collision_m": 2.268,
+      "mesh_m": 2.262,
+      "mesh_error_m": 0.006
+    },
+    "truck": {
+      "origin": [
+        47,
+        12.2,
+        1.55
+      ],
+      "direction": "+x",
+      "target": "truck",
+      "collision_m": 2.6025,
+      "mesh_m": 2.5885,
+      "mesh_error_m": 0.014
+    },
+    "cab": {
+      "origin": [
+        50.83,
+        7.3,
+        1.34
+      ],
+      "direction": "+y",
+      "target": "truck",
+      "collision_m": 2.476,
+      "mesh_m": 2.429,
+      "mesh_error_m": 0.047
+    },
+    "cab_glass": {
+      "origin": [
+        50.83,
+        7.3,
+        2.09
+      ],
+      "direction": "+y",
+      "target": "truck",
+      "collision_m": 2.569444,
+      "mesh_m": 2.614656,
+      "mesh_error_m": 0.045212
+    },
+    "forklift": {
+      "origin": [
+        39.97,
+        21.7,
+        0.8
+      ],
+      "direction": "+y",
+      "target": "forklift",
+      "collision_m": 1.56,
+      "mesh_m": 1.56,
+      "mesh_error_m": 0.0
+    },
+    "fork_tine": {
+      "origin": [
+        36.88,
+        23.502,
+        0.075
+      ],
+      "direction": "+x",
+      "target": "forklift",
+      "collision_m": 0.486,
+      "mesh_m": 0.486,
+      "mesh_error_m": 0.0
+    },
+    "cartons": {
+      "origin": [
+        40.0,
+        19.57,
+        0.71
+      ],
+      "direction": "+x",
+      "target": "freight_00",
+      "collision_m": 1.0855,
+      "mesh_m": 1.108,
+      "mesh_error_m": 0.0225
+    },
+    "pallets": {
+      "origin": [
+        40.01,
+        15.58,
+        0.613
+      ],
+      "direction": "+x",
+      "target": "pallets_00",
+      "collision_m": 1.11,
+      "mesh_m": 1.11,
+      "mesh_error_m": 0.0
+    },
+    "jack": {
+      "origin": [
+        38.15,
+        14.3,
+        0.19
+      ],
+      "direction": "+y",
+      "target": "jack_yard",
+      "collision_m": 0.93583,
+      "mesh_m": 0.93583,
+      "mesh_error_m": 0.0
+    },
+    "office": {
+      "origin": [
+        59.5,
+        14.2,
+        2.36
+      ],
+      "direction": "+y",
+      "target": "office",
+      "collision_m": 4.005,
+      "mesh_m": 3.994,
+      "mesh_error_m": 0.011
+    },
+    "loading_dock": {
+      "origin": [
+        35.8,
+        29,
+        0.6
+      ],
+      "direction": "+y",
+      "target": "dispatch",
+      "collision_m": 4.88,
+      "mesh_m": 4.88,
+      "mesh_error_m": 0.0
+    },
+    "gatehouse": {
+      "origin": [
+        37,
+        -3,
+        1.18
+      ],
+      "direction": "+x",
+      "target": "gatehouse",
+      "collision_m": 2.2,
+      "mesh_m": 2.2,
+      "mesh_error_m": 0.0
+    },
+    "rail": {
+      "origin": [
+        5.2,
+        2.59,
+        0.51
+      ],
+      "direction": "+x",
+      "target": "guardrails",
+      "collision_m": 2.601,
+      "mesh_m": 2.6,
+      "mesh_error_m": 0.001
+    },
+    "fence": {
+      "origin": [
+        18,
+        0,
+        0.39
+      ],
+      "direction": "-y",
+      "target": "fence",
+      "collision_m": 5.91,
+      "mesh_m": 5.91,
+      "mesh_error_m": 0.0
+    },
+    "gate_open": {
+      "origin": [
+        34,
+        -13,
+        1.3
+      ],
+      "direction": "+y",
+      "target": "blue_container",
+      "collision_m": 28.278,
+      "mesh_m": 28.272,
+      "mesh_error_m": 0.006
+    },
+    "aisle_clear": {
+      "origin": [
+        2.9,
+        6,
+        0.45
+      ],
+      "direction": "+y",
+      "target": "fence",
+      "collision_m": 53.91,
+      "mesh_m": 53.91,
+      "mesh_error_m": 0.0
+    },
+    "main_clear": {
+      "origin": [
+        22,
+        5,
+        0.45
+      ],
+      "direction": "+y",
+      "target": "fence",
+      "collision_m": 54.855,
+      "mesh_m": 54.855,
+      "mesh_error_m": 0.0
+    },
+    "truck_clear": {
+      "origin": [
+        47.15,
+        6,
+        0.45
+      ],
+      "direction": "+y",
+      "target": "fence",
+      "collision_m": 53.91,
+      "mesh_m": 53.91,
+      "mesh_error_m": 0.0
+    },
+    "front_clear": {
+      "origin": [
+        2.9,
+        6.6,
+        0.45
+      ],
+      "direction": "+x",
+      "target": "fence",
+      "collision_m": 63.01,
+      "mesh_m": 63.01,
+      "mesh_error_m": 0.0
+    },
+    "rear_clear": {
+      "origin": [
+        2.9,
+        54.75,
+        0.45
+      ],
+      "direction": "+x",
+      "target": "fence",
+      "collision_m": 63.01,
+      "mesh_m": 63.01,
+      "mesh_error_m": 0.0
+    }
+  },
+  "max_mesh_error_m": 0.047
+}

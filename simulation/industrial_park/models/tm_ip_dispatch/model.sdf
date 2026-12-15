@@ -1,0 +1,582 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="tm_ip_dispatch">
+    <static>true</static>
+    <link name="body">
+      <visual name="exterior">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://tm_ip_site/meshes/dispatch.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="c000">
+        <pose>0 -0.0075 4 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>18.03 14.015 8</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c001">
+        <pose>-8.93 -7.04 4 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.15 0.14 8</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c002">
+        <pose>8.93 -7.04 4 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.15 0.14 8</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c003">
+        <pose>0 0 8 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>18.19 14.19 0.18</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c004">
+        <pose>0 -7 8.23 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>18.18 0.18 0.49</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c005">
+        <pose>-9 0 8.23 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 14 0.49</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c006">
+        <pose>0 7 8.23 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>18.18 0.18 0.49</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c007">
+        <pose>9 0 8.23 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.18 14 0.49</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c008">
+        <pose>-4.41 1.82 9.003 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.978 1.0664 1.806</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c009">
+        <pose>-4.41 3.24 9.003 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.978 1.0664 1.806</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c010">
+        <pose>4.41 1.82 9.003 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.978 1.0664 1.806</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c011">
+        <pose>4.41 3.24 9.003 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.978 1.0664 1.806</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c012">
+        <pose>0 -8.56 0.6 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>17.8 3.12 1.2</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c013">
+        <pose>-5.55 -7.07 6.58 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.53 0.09 0.82</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c014">
+        <pose>-5.55 -7.106 6.138 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.65 0.2 0.064</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c015">
+        <pose>-5.55 -7.06 3.15 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.55 0.14 3.94</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c016">
+        <pose>-7.42 -10.22 0.697 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.5 0.26 0.72</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c017">
+        <pose>-7.83 -7.195 3.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.2 0.28 3.7</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c018">
+        <pose>-7.91 -7.5 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c019">
+        <pose>-3.68 -10.22 0.697 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.5 0.26 0.72</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c020">
+        <pose>-3.27 -7.195 3.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.2 0.28 3.7</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c021">
+        <pose>-3.19 -7.5 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c022">
+        <pose>0 -7.07 6.58 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.53 0.09 0.82</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c023">
+        <pose>0 -7.106 6.138 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.65 0.2 0.064</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c024">
+        <pose>0 -7.06 3.15 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.55 0.14 3.94</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c025">
+        <pose>-1.87 -10.22 0.697 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.5 0.26 0.72</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c026">
+        <pose>-2.28 -7.195 3.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.2 0.28 3.7</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c027">
+        <pose>-2.36 -7.5 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c028">
+        <pose>1.87 -10.22 0.697 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.5 0.26 0.72</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c029">
+        <pose>2.28 -7.195 3.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.2 0.28 3.7</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c030">
+        <pose>2.36 -7.5 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c031">
+        <pose>5.55 -7.07 6.58 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.53 0.09 0.82</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c032">
+        <pose>5.55 -7.106 6.138 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.65 0.2 0.064</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c033">
+        <pose>5.55 -7.06 3.15 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.55 0.14 3.94</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c034">
+        <pose>3.68 -10.22 0.697 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.5 0.26 0.72</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c035">
+        <pose>3.27 -7.195 3.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.2 0.28 3.7</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c036">
+        <pose>3.19 -7.5 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c037">
+        <pose>7.42 -10.22 0.697 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.5 0.26 0.72</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c038">
+        <pose>7.83 -7.195 3.05 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.2 0.28 3.7</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c039">
+        <pose>7.91 -7.5 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.09</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c040">
+        <pose>0 -8.18 5.77 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>17.78 2.47 0.175</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c041">
+        <pose>0 -9.393 5.74 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>17.86 0.14 0.2</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c042">
+        <pose>8.03 -10.27 0.6 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 1.2</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c043">
+        <pose>8.03 -10.57 0.525 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 1.05</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c044">
+        <pose>8.03 -10.87 0.45 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 0.9</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c045">
+        <pose>8.03 -11.17 0.375 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 0.75</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c046">
+        <pose>8.03 -11.47 0.3 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 0.6</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c047">
+        <pose>8.03 -11.77 0.225 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 0.45</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c048">
+        <pose>8.03 -12.07 0.15 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 0.3</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c049">
+        <pose>8.03 -12.37 0.075 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.51 0.3 0.15</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c050">
+        <pose>-8.77 -10.095 1.71 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0455</radius>
+            <length>1.02</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c051">
+        <pose>-8.77 -8.62 1.71 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0455</radius>
+            <length>1.02</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c052">
+        <pose>-8.77 -7.145 1.71 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0455</radius>
+            <length>1.02</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c053">
+        <pose>-8.77 -8.62 1.71 0 1.570796 1.570796</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>2.95</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c054">
+        <pose>-8.77 -8.62 2.22 0 1.570796 1.570796</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>2.95</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c055">
+        <pose>8.77 -10.095 1.71 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0455</radius>
+            <length>1.02</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c056">
+        <pose>8.77 -8.62 1.71 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0455</radius>
+            <length>1.02</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c057">
+        <pose>8.77 -7.145 1.71 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.0455</radius>
+            <length>1.02</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c058">
+        <pose>8.77 -8.62 1.71 0 1.570796 1.570796</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>2.95</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c059">
+        <pose>8.77 -8.62 2.22 0 1.570796 1.570796</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.049</radius>
+            <length>2.95</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c060">
+        <pose>7.31 -11.3 1.6 0 -0.463648 1.570796</pose>
+        <geometry>
+          <box>
+            <size>2.69 0.086 0.086</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c061">
+        <pose>7.31 -10.1 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c062">
+        <pose>7.31 -11.3 1.1 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c063">
+        <pose>7.31 -12.5 0.5 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c064">
+        <pose>8.76 -11.3 1.6 0 -0.463648 1.570796</pose>
+        <geometry>
+          <box>
+            <size>2.69 0.086 0.086</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c065">
+        <pose>8.76 -10.1 1.7 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c066">
+        <pose>8.76 -11.3 1.1 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="c067">
+        <pose>8.76 -12.5 0.5 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.05</radius>
+            <length>1</length>
+          </cylinder>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

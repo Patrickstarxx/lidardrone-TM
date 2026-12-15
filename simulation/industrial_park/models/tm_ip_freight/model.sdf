@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="tm_ip_freight">
+    <static>true</static>
+    <link name="body">
+      <visual name="exterior">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://tm_ip_site/meshes/freight.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="c000">
+        <pose>-0.39 -0.473 0.73 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.035 0.02 1.194</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c001">
+        <pose>-0.39 0.473 0.73 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.035 0.02 1.194</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c002">
+        <pose>0.39 -0.473 0.73 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.035 0.02 1.194</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c003">
+        <pose>0.39 0.473 0.73 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.035 0.02 1.194</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c004">
+        <pose>0 0 0.0785 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.2 1 0.157</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c005">
+        <pose>0 0 0.7385 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.149 0.924 1.163</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

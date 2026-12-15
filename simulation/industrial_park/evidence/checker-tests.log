@@ -1,0 +1,16 @@
+test_blocked_aisle (__main__.CheckerTests.test_blocked_aisle) ... ok
+test_diagonal_slice (__main__.CheckerTests.test_diagonal_slice) ... ok
+test_horizontal_upper_and_lower_edges (__main__.CheckerTests.test_horizontal_upper_and_lower_edges) ... ok
+test_ignore_paint (__main__.CheckerTests.test_ignore_paint) ... ok
+test_nonlocal_model (__main__.CheckerTests.test_nonlocal_model) ... ok
+test_oblique_cylinder (__main__.CheckerTests.test_oblique_cylinder) ... ok
+test_open_fork_gap (__main__.CheckerTests.test_open_fork_gap) ... ok
+test_physical_low_ledge (__main__.CheckerTests.test_physical_low_ledge) ... ok
+test_rotated_box (__main__.CheckerTests.test_rotated_box) ... ok
+test_visual_obstruction (__main__.CheckerTests.test_visual_obstruction) ... ok
+test_wheel_rim_cap_and_clearance (__main__.CheckerTests.test_wheel_rim_cap_and_clearance) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK

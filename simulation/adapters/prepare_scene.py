@@ -32,7 +32,7 @@ def sample_indices(box, stride):
     return result
 
 
-def assemble(name, action):
+def assemble(name, action, variant=None):
     if name not in ('indoor','outdoor'):
         raise ValueError('unknown scene')
     shutil.copyfile(SIM/'worlds'/(name+'.json'),'scene.json')
@@ -50,6 +50,25 @@ def assemble(name, action):
         size=list(map(float,model.findtext('link/collision/geometry/box/size').split()))
         if pose!=list(box.center)+[0,0,0] or tuple(size)!=box.size or model.findtext('static')!='true':
             raise ValueError('world collision differs from manifest '+box.name)
+    if variant:
+        if variant!='wide' or name!='indoor':
+            raise ValueError('unsupported diagnostic scene')
+        changes=json.loads((SIM/'launch/wide.json').read_text())
+        if set(changes)!={'parcel_block','partition'}:
+            raise ValueError('unexpected wide geometry')
+        for obstacle in scene['obstacles']:
+            key=obstacle['name']
+            if key not in changes:
+                continue
+            obstacle.update(changes[key])
+            model=root.find("model[@name='%s']"%key)
+            model.find('pose').text=' '.join(map(str,obstacle['center_m']+[0,0,0]))
+            for kind in ('visual','collision'):
+                model.find('link/'+kind+'/geometry/box/size').text=' '.join(map(str,obstacle['size_m']))
+        scene.update(world_file='source.world',geometry_probe_bends_m=[],variant='wide')
+        world.write('source.world',encoding='utf-8')
+        Path('scene.json').write_text(json.dumps(scene,indent=2))
+        boxes=load_boxes(scene)
     include=ET.SubElement(root,'include')
     ET.SubElement(include,'uri').text='model://iris'
     ET.SubElement(include,'name').text='iris'
@@ -83,6 +102,9 @@ def assemble(name, action):
            boxes=[dict(name=b.name,center=b.center,size=b.size) for b in boxes],dense_counts=plan_counts(boxes,.1),cloud_counts=sampled,stride=stride,
            planner='/delivery_sim/ego',tracker='/delivery_sim/cxr_egoctrl_v1',dispatch='/delivery_sim/offb_NAV',
            inputs='gazebo_truth+known_geometry',model='stock iris',px4='v1.15.2',spacing_m=.1)
+    if variant:
+        m.update(variant=variant,inputs='FAST-LIO+registered_cloud+PX4_EV',
+                 type='controller_fusion_diagnostic')
     Path('manifest.json').write_text(json.dumps(m,indent=2))
     with open('sources.sha256','w') as out:
         for path in sorted(list((SIM/'adapters').glob('*.py'))+list((SIM/'launch').glob('*.*'))+

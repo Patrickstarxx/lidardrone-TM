@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="tm_ip_gatehouse">
+    <static>true</static>
+    <link name="body">
+      <visual name="exterior">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://tm_ip_site/meshes/gatehouse.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="c000">
+        <pose>0 0 1.72 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>5.4 4.9 3.44</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c001">
+        <pose>0 0 0.46 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>5.46 4.96 0.92</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c002">
+        <pose>0 -2.5 1.91 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.74 0.09 1.52</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c003">
+        <pose>0 -2.536 1.118 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.86 0.2 0.064</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c004">
+        <pose>-2.72 0.18 1.91 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.16 3.85 1.54</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="c005">
+        <pose>0 0 3.49 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.05 5.44 0.32</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

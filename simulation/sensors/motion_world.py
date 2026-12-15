@@ -2,6 +2,8 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+from mid360 import MAX_ANGLE, MIN_ANGLE, ROWS
+
 root = ET.fromstring("""
 <sdf version="1.6"><world name="default">
   <physics type="ode"><max_step_size>0.001</max_step_size>
@@ -28,8 +30,10 @@ for sensor in ET.parse(Path(__file__).with_name('sensors.xml')).getroot():
         sensor.find('update_rate').text = '20'
         sensor.find('.//horizontal/samples').text = '180'
         sensor.find('.//horizontal/max_angle').text = '3.106686069'
-        sensor.find('.//vertical/min_angle').text = '-0.436332313'
-        sensor.find('.//vertical/max_angle').text = '0.436332313'
+        vertical = sensor.find('ray/scan/vertical')
+        vertical.find('samples').text = str(ROWS)
+        vertical.find('min_angle').text = str(MIN_ANGLE)
+        vertical.find('max_angle').text = str(MAX_ANGLE)
     link.append(sensor)
 
 for i, (pose, size) in enumerate([

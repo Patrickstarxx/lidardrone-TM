@@ -1,0 +1,23 @@
+<launch>
+  <!-- The private mount provides the native launch with its array as one argument. -->
+  <arg name="waypoints"/>
+  <group ns="delivery_sim">
+    <remap from="/nav_waypoint/wypt_type" to="nav_mode"/>
+    <remap from="mavros/set_mode" to="unused/mode"/>
+    <remap from="mavros/cmd/arming" to="unused/arm"/>
+    <group>
+      <remap from="/offb_target_pos/target_pos" to="goal"/>
+      <remap from="mavros/local_position/velocity" to="mavros/local_position/velocity_local"/>
+      <remap from="/mavros/setpoint_raw/local" to="unused/dispatcher_raw"/>
+      <include file="$(find controller)/launch/wypts_ctrl.launch">
+        <arg name="waypoints" value="$(arg waypoints)"/>
+      </include>
+    </group>
+    <node pkg="controller" type="cxr_egoctrl_v1" name="cxr_egoctrl_v1" required="true" output="screen">
+      <remap from="/mavros/state" to="mavros/state"/>
+      <remap from="/mavros/local_position/odom" to="mavros/local_position/odom"/>
+      <remap from="/position_cmd" to="planned"/>
+      <remap from="/mavros/setpoint_raw/local" to="mavros/setpoint_raw/local"/>
+    </node>
+  </group>
+</launch>

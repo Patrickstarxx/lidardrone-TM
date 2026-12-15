@@ -1,0 +1,30 @@
+
+[gui] 1920 x 1120; atlas loads: 1
+Gazebo multi-robot simulator, version 11.10.2
+Gazebo multi-robot simulator, version 11.10.2
+[Wrn] [ModelDatabase.cc:212] Unable to connect to model database using [//database.config]. Only locally installed models will be available.
+[Msg] Loading world file [/workspace/scratch/ce5e62de8e8b/sandbox11/revision/simulation/industrial_park/industrial_park.world]
+
+[yard] 1920 x 1120; atlas loads: 1
+Gazebo multi-robot simulator, version 11.10.2
+Gazebo multi-robot simulator, version 11.10.2
+[Wrn] [ModelDatabase.cc:212] Unable to connect to model database using [//database.config]. Only locally installed models will be available.
+[Msg] Loading world file [/tmp/tm-park-view-j50xoz0i/industrial_park.world]
+
+[aisle] 1920 x 1120; atlas loads: 1
+Gazebo multi-robot simulator, version 11.10.2
+Gazebo multi-robot simulator, version 11.10.2
+[Wrn] [ModelDatabase.cc:212] Unable to connect to model database using [//database.config]. Only locally installed models will be available.
+[Msg] Loading world file [/tmp/tm-park-view-lt_kp_w0/industrial_park.world]
+
+[truck] 1920 x 1120; atlas loads: 1
+Gazebo multi-robot simulator, version 11.10.2
+Gazebo multi-robot simulator, version 11.10.2
+[Wrn] [ModelDatabase.cc:212] Unable to connect to model database using [//database.config]. Only locally installed models will be available.
+[Msg] Loading world file [/tmp/tm-park-view-v3c7006k/industrial_park.world]
+
+[forklift] 1920 x 1120; atlas loads: 1
+Gazebo multi-robot simulator, version 11.10.2
+Gazebo multi-robot simulator, version 11.10.2
+[Wrn] [ModelDatabase.cc:212] Unable to connect to model database using [//database.config]. Only locally installed models will be available.
+[Msg] Loading world file [/tmp/tm-park-view-h95fnw4f/industrial_park.world]
