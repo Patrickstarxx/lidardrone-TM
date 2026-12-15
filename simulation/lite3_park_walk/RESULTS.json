@@ -1,0 +1,58 @@
+{
+  "samples": 11040,
+  "sample_dt_s": 0.001,
+  "start_pose": {
+    "t": 2.0,
+    "x": 38.99744906,
+    "y": 21.92000281,
+    "z": 0.34933404,
+    "roll": -7.5e-06,
+    "pitch": -0.00075233,
+    "yaw": 2.868e-05
+  },
+  "mid_pose": {
+    "t": 5.437,
+    "x": 39.47815778,
+    "y": 21.88901698,
+    "z": 0.34555547,
+    "roll": 0.002703,
+    "pitch": -0.010276,
+    "yaw": -0.04801866
+  },
+  "stop_command_pose": {
+    "t": 9.04,
+    "x": 40.0172678,
+    "y": 21.79026892,
+    "z": 0.34971485,
+    "roll": 0.00043823,
+    "pitch": -0.00121349,
+    "yaw": -0.18815046
+  },
+  "final_pose": {
+    "t": 11.04,
+    "x": 40.01714656,
+    "y": 21.78993179,
+    "z": 0.34968261,
+    "roll": 0.00067338,
+    "pitch": -0.0012044,
+    "yaw": -0.18659888
+  },
+  "walking_time_s": 7.04,
+  "post_stand_s": 2.0,
+  "net_horizontal_m": 1.0279598541529182,
+  "max_abs_roll_deg": 0.9287892230922552,
+  "max_abs_pitch_deg": 1.473072772407961,
+  "min_base_z_m": 0.34551466,
+  "non_foot_contact_samples": 0,
+  "max_sole_gap_m": {
+    "FL": 0.02100829,
+    "FR": 0.01982353,
+    "HL": 0.023448410000000003,
+    "HR": 0.02054479
+  },
+  "support_samples_FLHR_only": 1908,
+  "support_samples_FRHL_only": 1828,
+  "final_support_FL_FR_HL_HR": "1111",
+  "last_second_peak_planar_speed_m_s": 0.0005408098662191732,
+  "last_second_max_planar_excursion_m": 5.2570174050202094e-05
+}
