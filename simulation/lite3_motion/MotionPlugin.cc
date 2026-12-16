@@ -30,6 +30,8 @@ class Lite3BodyMotion final : public ModelPlugin {
   physics::ModelPtr model;
   physics::WorldPtr world;
   physics::ContactManager* contacts = nullptr;
+  std::string obstacleName;
+  unsigned long obstacleSteps = 0;
   const std::array<std::string,4> legs{"FL","FR","HL","HR"};
   physics::JointPtr joint[4][3];
   physics::LinkPtr feet[4];
@@ -105,20 +107,29 @@ class Lite3BodyMotion final : public ModelPlugin {
     }
   }
 
-  int support(bool& other) const {
+  int support(bool& other) {
     int mask = 0;
     other = false;
+    bool touchedObstacle = false;
     for (unsigned n=0; n<contacts->GetContactCount(); ++n) {
       const auto* c = contacts->GetContact(n);
       if (!c || !c->count) continue;
       for (auto* col : {c->collision1, c->collision2}) {
         if (!col || col->GetLink()->GetModel() != model) continue;
+        // In the optional detour fixture, a foot on the box is a collision too.
+        auto* peer = col == c->collision1 ? c->collision2 : c->collision1;
+        if (!obstacleName.empty() && peer && peer->GetLink()->GetModel()->GetName() == obstacleName) {
+          other = touchedObstacle = true;
+          continue;
+        }
         int i = 0;
         while (i<4 && col->GetLink()!=feet[i]) ++i;
         if (i==4) other = true;
         else mask |= 1<<i;
       }
     }
+    // Retain a single 1 ms contact even between two ROS status publications.
+    if (touchedObstacle) ++obstacleSteps;
     return mask;
   }
 
@@ -158,6 +169,7 @@ class Lite3BodyMotion final : public ModelPlugin {
         csv << ',' << joints.position[index] << ',' << joints.effort[index];
       }
     }
+    if (!obstacleName.empty()) csv << ',' << obstacleSteps;
     csv << '\n';
     if (world->Iterations()%10) return;
     csv.flush();
@@ -170,8 +182,9 @@ class Lite3BodyMotion final : public ModelPlugin {
     triple(out,gait.target);
     out << R"(],"applied":[)";
     triple(out,gait.current);
-    out << R"(],"support":)" << mask << R"(,"other_contact":)" << other
-        << R"(,"held_s":)" << held << '}';
+    out << R"(],"support":)" << mask << R"(,"other_contact":)" << other;
+    if (!obstacleName.empty()) out << R"(,"obstacle_steps":)" << obstacleSteps;
+    out << R"(,"held_s":)" << held << '}';
     std_msgs::String msg;
     msg.data = out.str();
     statePub.publish(msg);
@@ -183,6 +196,13 @@ class Lite3BodyMotion final : public ModelPlugin {
   void Load(physics::ModelPtr m, sdf::ElementPtr cfg) override {
     model = m;
     world = model->GetWorld();
+    if (cfg->HasElement("watch_obstacle")) {
+      obstacleName = cfg->Get<std::string>("watch_obstacle");
+      const auto block = world->ModelByName(obstacleName);
+      if (!block || block == model || !block->IsStatic() || obstacleName == "floor")
+        throw std::runtime_error("Missing static collision obstacle");
+      std::cerr << "Monitoring all Lite3 contacts with " << obstacleName << std::endl;
+    }
     if (!ros::isInitialized() || model->GetName()!="lite3" || model->IsStatic() ||
         world->Name()!="stand" || world->Physics()->GetType()!="ode" ||
         std::abs(world->Physics()->GetMaxStepSize()-lite3::dt)>1.e-10)
@@ -221,6 +241,7 @@ class Lite3BodyMotion final : public ModelPlugin {
         std::cerr << "Actuator " << j->GetScopedName() << " limit " << j->GetEffortLimit(0) << '\n';
       }
     }
+    if (!obstacleName.empty()) csv << ",obstacle_steps";
     csv << std::endl;
     contacts = world->Physics()->GetContactManager();
     contacts->SetNeverDropContacts(true);

@@ -13,6 +13,7 @@ import rosbag
 from lite3_motion.motion import LIMITS, limit
 from lite3_motion.review import JOINT_KEYS, read_physics
 from . import channels as ch
+from .review_detour import DetourEvidence
 from .control import (FRAME, FRESH_S, PLANE, Plan, Pose, Reference, body_command, complete,
                       require, xyz, yaw_of)
 
@@ -54,7 +55,7 @@ def at(phys, stamp):
     return phys[i]
 
 
-def read_bag(phys):
+def read_bag(phys, owners, detour):
     counts = Counter()
     plans, refs, odoms = {}, {}, {}
     truth, goals, arrived, samples, phases, commands, projected = [], [], [], [], [], [], []
@@ -66,13 +67,19 @@ def read_bag(phys):
             who = header["callerid"]
             if isinstance(who, bytes):
                 who = who.decode()
-            if topic in ch.PUBLISHERS:
-                require(who == ch.PUBLISHERS[topic], "unexpected publisher "+who)
+            if topic in owners:
+                require(who == owners[topic], "unexpected publisher "+who)
             if topic == ch.TRUTH:
-                require(sorted(msg.name) == ["floor", "lite3"], "wrong scene")
+                if detour:
+                    detour.model(msg)
+                else:
+                    require(sorted(msg.name) == ["floor", "lite3"], "wrong scene")
                 i = msg.name.index("lite3")
                 p, v = msg.pose[i], msg.twist[i]
                 truth.append((t, *xyz(p.position), yaw_of(p.orientation), *xyz(v.linear), *xyz(v.angular)))
+            elif topic in (ch.CLOUD, ch.INFLATED):
+                require(detour, "unexpected obstacle source")
+                detour.cloud(topic, msg, t)
             elif topic == ch.GOAL:
                 require(msg.header.frame_id == FRAME, "goal frame")
                 goals.append((msg.header.stamp.to_sec(), list(xyz(msg.pose.position))))
@@ -109,20 +116,22 @@ def read_bag(phys):
             elif topic == ch.STATUS:
                 state = json.loads(msg.data)
                 row = at(phys, state["stamp"])
+                if detour:
+                    require(state["obstacle_steps"] == row["obstacle_steps"] == 0, "obstacle contact")
                 require(state["state"] == row["state"] and state["support"] == row["mask"] and
                         state["reason"] == row["reason"], "motion status mismatch")
             elif topic == ch.PHASE:
                 phases.append(json.loads(msg.data))
             elif topic == ch.ARRIVAL:
                 arrived.append((t, msg.data))
-    save("rosbag.json", dict(counts=counts, publishers=ch.PUBLISHERS, goals=goals,
+    save("rosbag.json", dict(counts=counts, publishers=owners, goals=goals,
                              phases=phases, robot_arrived=arrived))
     save("bsplines.json", [dict(**asdict(p), end=p.end, frame=FRAME) for p in plans.values()])
     table("planned.csv", "stamp traj_id x y z vx vy vz ax ay az yaw", samples)
     table("truth.csv", "bag_s x y z yaw vx vy vz wx wy wz", truth)
     table("odom.csv", "stamp x y z yaw", [tuple(asdict(p).values()) for p in odoms.values()])
     table("planner_odom.csv", "stamp x y z vx vy vz", projected)
-    require(all(counts[t] > 0 for t in ch.PUBLISHERS), "missing bag topics")
+    require(all(counts[t] > 0 for t in owners), "missing bag topics")
     for stamp, x, y, *_ in projected:
         if goals[0][0] <= stamp <= arrived[-1][0]:
             require((x, y) == (odoms[stamp].x, odoms[stamp].y), "planner XY not from odometry")
@@ -180,9 +189,14 @@ def main():
     cfg = json.loads(Path("settings.json").read_text())
     events = [json.loads(line) for line in Path("events.jsonl").read_text().splitlines()]
     phys = read_physics(Path("physics.csv"))
-    counts, plans, refs, odoms, commands, phases, goals, arrived, truth = read_bag(phys)
+    detour = DetourEvidence(task) if "obstacle" in task else None
+    counts, plans, refs, odoms, commands, phases, goals, arrived, truth = read_bag(
+        phys, ch.publishers(task), detour)
+    dispatch = ["NOT_ARRIVED", "GOAL", "ARRIVED"]
+    if detour:
+        dispatch = ["MAP_READY", "NOT_ARRIVED", "GOAL", "PASSED_BOX", "ARRIVED"]
     require([e["event"] for e in events if e["event"] != "TRACKER"] ==
-            ["NOT_ARRIVED", "GOAL", "ARRIVED"], "unexpected dispatch sequence")
+            dispatch, "unexpected dispatch sequence")
     require(len(goals) == 1 and goals[0][1] == task["goal"], "wrong delivery goal")
     require([a[1] for a in arrived] == [False, True], "expected one false then one true")
     sequence = ["READY"] + ["TRACKING"]*len(plans) + ["BRAKING", "STOPPED"]
@@ -229,8 +243,12 @@ def main():
                   truth_samples=len(truth), goal_s=goal_s, brake_s=brake_s, stopped_s=stopped_s,
                   held_s=stop["held_s"], feedback_publisher=ch.GROUND, robot_arrived=arrived,
                   joint_span_rad=spans, peak_effort_Nm=efforts)
+    if detour:
+        result["detour"] = detour.verify(phys, refs, segment, task, goal_s, true_s)
+        result["detour"].update(detour.original_plans(plans, sample))
+        result["result"] = "LITE3_EGO_DETOUR_PASS"
     save("review.json", result)
-    print("LITE3_EGO_PASS", "trajectories", list(plans), "control calls", used,
+    print(result["result"], "trajectories", len(plans), "control calls", used,
           "travel", round(travel, 3), "m", "feedback", arrived)
 
 

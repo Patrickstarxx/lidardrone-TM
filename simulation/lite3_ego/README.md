@@ -1,8 +1,8 @@
 # EGO-Planner 驱动 Lite3 走到一个配送点
 
-这个可选实验在空旷平地上运行原工程的 `ego_planner_node` 和 `traj_server`。独立跟踪器通过 [Lite3Motion.set_velocity()](../lite3_motion/motion.py) 驱动 r3 的 12 个关节。地面节点确认实际移动、接近目标并停稳后，向 `/delivery/robot_arrived` 发送一次 `true`。
+这个可选实验在独立场景中运行原工程的 `ego_planner_node` 和 `traj_server`。可选择空旷平地或单个静态障碍物。独立跟踪器通过 [Lite3Motion.set_velocity()](../lite3_motion/motion.py) 驱动 r3 的 12 个关节。地面节点确认实际移动、接近目标并停稳后，向 `/delivery/robot_arrived` 发送一次 `true`。
 
-范围限于 ROS 1 Noetic 和 Gazebo Classic 11。里程计来自 Gazebo P3D 的躯干真值。没有无人机、PX4、MAVROS、实机接口、障碍物点云或空地交接接收方。这一轮验证单目标流程，不评估定位、轨迹精度或避障。
+范围限于 ROS 1 Noetic 和 Gazebo Classic 11。里程计来自 Gazebo P3D 的躯干真值，绕行场景使用已知碰撞体地图。没有无人机、PX4、MAVROS、实机接口或空地交接接收方。这里只验证流程，不评估传感器识别、定位或轨迹精度。
 
 ## 在 NUC 运行
 
@@ -14,6 +14,9 @@ bash simulation/lite3_ego/run.sh --test
 
 # 独立的无窗口单目标实验，默认 world 坐标为 (1.20, 0.30, 0.35) m
 bash simulation/lite3_ego/run.sh --run
+
+# 静态障碍绕行，唯一目标为 world 系 (4.00, 0.00, 0.35) m
+bash simulation/lite3_ego/run.sh --detour
 ```
 
 脚本在 `/tmp/lidardrone-catkin.*` 中寻找与当前 `src/planner` 一致的 [build_ros1.sh](../../build_ros1.sh) 编译产物。若没有可用工作区，在满足原工程构建依赖后运行 `bash build_ros1.sh`，将它输出的工作区根目录赋给 `EGO_WS`。不需要启动任何飞行节点。
@@ -25,7 +28,7 @@ RESULTS_DIR="$HOME/lite3-results" \
 bash simulation/lite3_ego/run.sh --run 1.20 0.30
 ```
 
-默认结果根目录为 `${XDG_STATE_HOME:-$HOME/.local/state}/lidardrone/lite3-ego`。每次运行都会打印新建的 `ground.XXXXXXXX` 目录。结果目录应在 `/tmp` 和仓库仿真目录之外。测试用地面目标距场景原点 1 至 3 m，z 固定在躯干规划平面。只实测了上述斜向目标。无参数时显示用法并退出。
+默认结果根目录为 `${XDG_STATE_HOME:-$HOME/.local/state}/lidardrone/lite3-ego`。每次运行都会打印新建的 `ground.XXXXXXXX` 或 `detour.XXXXXXXX` 目录。结果目录应在 `/tmp` 和仓库仿真目录之外。`--run` 可指定距原点 1 至 3 m 的目标。`--detour` 使用固定目标，z 同样设为躯干规划平面。无参数时显示用法并退出。
 
 运行器先获取工程共用的非阻塞锁。锁被占用时退出码为 3，不打断现有实例。新的网络命名空间只有回环接口，ROS 和 Gazebo 各用一个私有主进程。私有 `/tmp`、`/dev` 和 PID 空间隔离宿主套接字、设备与进程。编译工作区以只读方式挂入。场景、启动文件、插件、日志、录包均在结果目录生成。
 
@@ -45,16 +48,26 @@ bash simulation/lite3_ego/run.sh --run 1.20 0.30
 
 轨迹服务器到达样条时长时停止发布。跟踪器根据节点向量和开始时刻算出每条样条的结束时刻。只有末采样与结束时刻相隔不超过 35 ms，且已实际跟踪该 ID，才允许正常收步。旧轨迹与新采样交错时不续发运动。参考或里程计过期、ID 持续不匹配、时钟停止或跳变、驱动重启等会终止本次跟踪，禁止发送成功反馈。执行器自身还有 0.20 s 的独立超时。
 
+## 静态障碍绕行
+
+1. [obstacle.py](obstacle.py) 只在实验场景副本中加入可见的静态碰撞箱 `parcel_block`。其实际范围为 x ∈ [1.7, 2.1]、y ∈ [−0.2, 0.4]、z ∈ [0, 2.0] m。起点到配送点的连线穿过箱体。脚本不给出绕行方向或中间点。
+2. [obstacle_map.py](obstacle_map.py) 从生成的 `ground.world` 中读取碰撞几何，按原 [GridMap](../../src/planner/planner/plan_env/src/grid_map.cpp) 的 0.1 m 分辨率生成 480 个体素中心，在 `/lite3_ego/obstacle` 以 4 Hz 发布世界系点云。沿用原 0.59 m 膨胀参数，原节点在 XY 各向外扩 6 格。地面节点核对 Gazebo 模型位置、`/lite3_ego/ego/grid_map/occupancy_inflate` 的 288 个平面占用格、直线路径受阻和两端空闲，再发送唯一目标。原地图没有有效头时间，按 ROS 仿真接收时间核对。
+3. 轨迹和关节控制与空场一致。跟踪器不读取箱体、点云、膨胀栅格或目标。它只跟踪原轨迹服务器的最新有效参考。绕行任务较长，单独延长运行超时，原生规划、到达和停稳条件不变。
+4. 里程计路径必须从箱体前方绕至后方。每个物理步检查 Lite3 所有碰撞体与箱体之间的接触，包含四足。累计接触步数 `obstacle_steps` 同时写入 `physics.csv` 和驱动状态。任何一次接触都会阻止成功反馈。既有空场不启用这个观察项。
+5. [review_detour.py](review_detour.py) 从录包检查地图和模型，分别核对第一条完整样条、实际执行期间的服务器采样、Gazebo 真值及 1 ms 物理记录。逐线段检查路径穿过箱体 x 范围时是否始终位于同一侧，避免在两个稀疏样本间穿箱。另统计每个三次样条段的四点包围盒与实体分离的段数。包围盒相交时仅凭此项无法判定碰撞。记录中的中心距离是躯干中心到箱体平面的距离，不能代表全身最小净空。
+
 ## 判断和复核
 
 沿用 [项目地面指标](../metrics/proposed.json) 和 [原驱动停稳逻辑](../lite3_motion/MotionPlugin.cc)。实际水平位移至少 0.50 m，停稳时距目标不超过 0.35 m。驱动目标与步态参考均须归零，四足同时接地、无其他接触，三维线速度不超过 0.02 m/s、角速度不超过 0.10 rad/s，连续维持 1 s。停稳前的短暂静止会重新计时。只收到目标、样条结束、速度归零或一条 Bool 均不足以判定通过。
 
-[review.py](review.py) 在录包正常关闭后核对话题发布者、目标次数、样条与原服务器采样、里程计到机体系的速度计算、驱动实际接收、关节反馈和 Gazebo 位移。另从 1 ms 物理记录逐帧复核停稳窗口及反馈先后。成功输出 `LITE3_EGO_PASS` 和 `exit=0`。下列文件都在同一试次目录中。
+[review.py](review.py) 在录包正常关闭后核对话题发布者、目标次数、样条与原服务器采样、里程计到机体系的速度计算、驱动实际接收、关节反馈和 Gazebo 位移。另从 1 ms 物理记录逐帧复核停稳窗口及反馈先后。空场成功标志为 `LITE3_EGO_PASS`，绕行成功标志为 `LITE3_EGO_DETOUR_PASS`，均应同时看到 `exit=0`。
 
 | 文件 | 用途 |
 | --- | --- |
 | `ground.bag`、`rosbag.json` | 原始 ROS 消息、发布者、消息数量、阶段与反馈时刻 |
 | `bsplines.json`、`planned.csv` | 每次规划的起始时间、次数、节点向量、三维控制点，以及原轨迹服务器实际输出 |
+| `initial_spline.csv` | 绕行场景中第一条完整样条的离线采样，后续重规划会替换其未执行部分 |
+| `maps.csv`、`occupied_xy.csv` | 绕行场景中原始点云和 EGO 地图的时间、数量及摘要，以及从原节点输出解出的占用格中心 |
 | `odom.csv`、`planner_odom.csv`、`control.csv` | 躯干里程计、平面规划输入、每次跟踪所用时间戳和速度 |
 | `truth.csv`、`physics.csv` | 模型真值按 bag 接收时间导出，物理记录按仿真步保存真值、足端、接触、关节位置与力矩 |
 | `events.jsonl`、`review.json`、`exit.log` | 调度和反馈顺序、离线结论及退出码 |
@@ -72,6 +85,14 @@ python3 -B -m lite3_ego.review
 
 ## 本机验证记录
 
-2026-12-16 在 NUC 对默认单目标做了两次独立实跑，均返回 0。最终程序从干净源码导出运行，试次 `ground.rU07HWPG` 录得一个目标、原规划器 4 条连续样条、1,505 个服务器参考和 721 条经驱动确认的跟踪请求。Gazebo 水平位移 1.191 m。仿真时间 18.589 s 开始收步，20.280 s 驱动报告停稳，20.296 s 发布 `true`。记录数会随进程调度变化。
+### 单箱绕行
+
+2026-12-16 在 NUC 两次运行 `--detour` 均得到 `LITE3_EGO_DETOUR_PASS`、退出 0。以干净源码复跑的 `detour.IXBcKo30` 为例，录包只有一个目标。原规划器产生 1 条初始样条和 50 次重规划。初始完整样条已从 −y 侧绕行，全部 1,101 个样条段的控制点包围盒均与实体箱分离。
+
+在箱体中心线 x = 1.90 m 处，执行中的服务器参考 y 约 −1.589 m，Gazebo 真值 y 约 −1.595 m。Lite3 与箱体接触 0 步，水平净位移 3.964 m。仿真时间 38.936 s 记录躯干中心已越过箱体后沿，66.359 s 开始收步，67.810 s 驱动报告停稳，67.829 s 发布 `true`。该次 `ground.bag` 的 SHA-256 为 `3546a1d4575de2378ecc55242153ab6264af9e5fd3468f72fa39651cc056ce32`。
+
+### 空场
+
+2026-12-16 在 NUC 对默认单目标做了两次独立实跑，均返回 0。空场基线试次 `ground.rU07HWPG` 录得一个目标、原规划器 4 条连续样条、1,505 个服务器参考和 721 条经驱动确认的跟踪请求。Gazebo 水平位移 1.191 m。仿真时间 18.589 s 开始收步，20.280 s 驱动报告停稳，20.296 s 发布 `true`。记录数会随进程调度变化。
 
 原始录包与运行日志保留在本机结果目录，未纳入源码。该次 `ground.bag` 的 SHA-256 为 `f7fab5e1a101527238c3bc3e4adba3db80ff8f70fa2ea703899b3abe3fc59ff3`。

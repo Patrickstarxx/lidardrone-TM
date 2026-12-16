@@ -8,13 +8,16 @@ sim=$(dirname "$here")
 if [[ ${1-} != --inside ]]; then
     set -u
     export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
+    scenario=ground
+    wall_budget=125
     case "$#:${1-}" in
         1:--test)
             cd "$sim"
             /usr/bin/python3 -B -m unittest discover -s lite3_motion/tests -v
-            exec /usr/bin/python3 -B -m unittest -v lite3_ego.test_control ;;
-        1:--run|3:--run) x=${2-1.20}; y=${3-0.30} ;;
-        *) echo "Usage: bash run.sh --test | --run [X Y]" >&2; exit 2 ;;
+            exec /usr/bin/python3 -B -m unittest discover -v -s lite3_ego -t . ;;
+        1:--run|3:--run) args=("${2-1.20}" "${3-0.30}") ;;
+        1:--detour) scenario=detour; args=(--detour); wall_budget=225 ;;
+        *) echo "Usage: bash run.sh --test | --run [X Y] | --detour" >&2; exit 2 ;;
     esac
     [[ $UID != 0 ]] || { echo "Use a regular user." >&2; exit 2; }
     exec 9>>"/tmp/lidardrone-disarmed-$UID.lock"
@@ -35,13 +38,15 @@ if [[ ${1-} != --inside ]]; then
     root=$(realpath -m "${RESULTS_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/lidardrone/lite3-ego}")
     [[ $root != /tmp && $root != /tmp/* && $root != "$sim" && $root != "$sim/"* ]]
     mkdir -p "$root"
-    run=$(mktemp -d "$root/ground.XXXXXXXX")
+    run=$(mktemp -d "$root/$scenario.XXXXXXXX")
     echo "Results: $run"
     cd "$run"
     finish_log() { local code=$?; date -Is >end.time; echo "exit=$code" | tee -a exit.log; }
     trap finish_log EXIT
     date -Is >start.time
-    printf 'EGO_WS=%q RESULTS_DIR=%q bash %q --run %q %q\n' "$ws" "$root" "$self" "$x" "$y" >reproduce.txt
+    printf 'EGO_WS=%q RESULTS_DIR=%q bash %q' "$ws" "$root" "$self" >reproduce.txt
+    printf ' %q' "$@" >>reproduce.txt
+    echo >>reproduce.txt
     mkdir -p lite3_motion/tests lite3_ego
     cp "$sim"/lite3_motion/*.{py,cc,hh,sh} lite3_motion/
     cp "$sim"/lite3_motion/tests/*.py lite3_motion/tests/
@@ -54,12 +59,12 @@ if [[ ${1-} != --inside ]]; then
         /opt/ros/noetic/lib/libgazebo_ros_p3d.so >inputs.sha256
     readlink /proc/self/ns/{net,pid,mnt,user} >parent.ns
     bash lite3_ego/run.sh --test >interface.log 2>&1 || { cat interface.log; exit 1; }
-    /usr/bin/python3 -B -m lite3_ego.prepare "$r3" "$x" "$y"
+    /usr/bin/python3 -B -m lite3_ego.prepare "$r3" "${args[@]}"
     bash lite3_motion/build.sh . >build.log 2>&1 || { tail -30 build.log; exit 1; }
     sha256sum lite3_motion/*.* lite3_motion/tests/*.py lite3_ego/*.* ./*.json ./*.launch ./*.world >source.sha256
     rc=0
-    timeout -k 6 125 env -i LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin \
-        HOME="$run" R3_DIR="$r3" EGO_WS="$ws" PYTHONDONTWRITEBYTECODE=1 \
+    timeout -k 6 "$wall_budget" env -i LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin \
+        HOME="$run" R3_DIR="$r3" EGO_WS="$ws" LITE3_SCENE="$scenario" PYTHONDONTWRITEBYTECODE=1 \
         OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
         unshare --user --map-root-user --net --pid --mount --propagation private \
         --fork --mount-proc --kill-child bash lite3_ego/run.sh --inside \
@@ -147,7 +152,9 @@ planner=$!
 export TRACK_PID=$!
 stage=ground
 rc=0
-timeout -k 3 94 /usr/bin/python3 -Bu -m lite3_ego.ground >ground.log 2>&1 || rc=$?
+ground_budget=94
+if [[ $LITE3_SCENE == detour ]]; then ground_budget=185; fi
+timeout -k 3 "$ground_budget" /usr/bin/python3 -Bu -m lite3_ego.ground >ground.log 2>&1 || rc=$?
 echo "ground_exit=$rc" >>stages.log
 stage=close
 # Only signal direct children of this disposable namespace's PID 1.

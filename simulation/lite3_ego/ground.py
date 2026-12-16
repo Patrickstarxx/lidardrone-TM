@@ -15,6 +15,7 @@ from tf.transformations import quaternion_matrix
 from . import channels as ch
 from .arrival import confirm, stopped
 from .control import FRAME, FRESH_S, PLANE, Pose, require, xyz
+from .obstacle_map import ObstacleMap
 
 
 def event(name, **fields):
@@ -49,6 +50,7 @@ class Ground:
         self.master = rosgraph.Master(ch.GROUND)
         self.pose = self.state = self.phase = self.error = None
         self.saw_motion = False
+        self.obstacle = ObstacleMap(self.task) if "obstacle" in self.task else None
         self.projected = rospy.Publisher(ch.PROJECTED, Odometry, queue_size=3)
         self.goal = rospy.Publisher(ch.GOAL, PoseStamped, queue_size=1)
         self.arrived = rospy.Publisher(ch.ARRIVAL, Bool, queue_size=2, latch=False)
@@ -84,7 +86,8 @@ class Ground:
             if (self.phase and self.phase["phase"] == "READY" and self.pose and self.state and
                     stopped(self.state, self.task) and self.goal.get_num_connections() >= 2 and
                     self.arrived.get_num_connections() >= 1 and self.projected.get_num_connections() >= 2
-                    and ch.graph(self.master, "before")):
+                    and (not self.obstacle or self.obstacle.ready())
+                    and ch.graph(self.master, "before", self.task)):
                 # Let the original planner finish INIT and traj_server finish its one-second startup.
                 rospy.sleep(1.4)
                 self.healthy()
@@ -97,6 +100,9 @@ class Ground:
     def current(self):
         self.healthy()
         p, s, now = self.pose, self.state, rospy.get_time()
+        if self.obstacle:
+            require(self.obstacle.ready(), "lost native obstacle map")
+            require(s["obstacle_steps"] == 0, "Lite3 touched the obstacle")
         require(abs(now-p.stamp) < FRESH_S and abs(now-s["stamp"]) < FRESH_S and
                 not s["other_contact"], "lost fresh ground observations")
         return p, s
@@ -105,9 +111,16 @@ class Ground:
         self.wait_ready()
         origin, initial = self.current()
         target = self.task["goal"]
+        route = []
+        passed = False
+        if self.obstacle:
+            event("MAP_READY", **self.obstacle.confirm(origin, target))
         self.arrived.publish(Bool(data=False))
         event("NOT_ARRIVED", start=asdict(origin), epoch=initial["epoch"])
         rospy.sleep(.10)
+        _, ready = self.current()
+        require(self.phase["phase"] == "READY" and stopped(ready, self.task) and
+                ready["epoch"] == initial["epoch"], "unexpected state before goal")
         goal = PoseStamped()
         goal.header.stamp = rospy.Time.now()
         goal.header.frame_id = self.task["frame"]
@@ -116,13 +129,19 @@ class Ground:
         self.goal.publish(goal)
         event("GOAL", frame=goal.header.frame_id, goal=target, stamp=goal.header.stamp.to_sec())
 
-        end = time.monotonic()+65
+        end = time.monotonic()+(150 if self.obstacle else 65)
         while time.monotonic() < end and not rospy.is_shutdown():
             p, state = self.current()
+            if self.obstacle and not passed and (not route or p.stamp > route[-1][0]):
+                route.append((p.stamp, p.x, p.y, p.z))
+                if p.x > self.obstacle.box.bounds(0)[1]:
+                    event("PASSED_BOX", **self.obstacle.box.passage(route))
+                    passed = True
             require(state["epoch"] == initial["epoch"], "driver restarted")
             if (self.phase["phase"] == "STOPPED" and
                     min(p.stamp, state["stamp"]) >= self.phase["driver_s"]):
-                require(ch.graph(self.master, "after"), "incomplete final graph")
+                require(not self.obstacle or passed, "no verified side passage")
+                require(ch.graph(self.master, "after", self.task), "incomplete final graph")
                 p, state = self.current()
                 travel, distance = confirm(self.task, origin, p, initial["epoch"],
                                            self.saw_motion, self.phase, state)

@@ -23,6 +23,8 @@ TRUTH = "/gazebo/model_states"
 CMD = "/lite3_sim/body_velocity"
 STATUS = "/lite3_sim/motion_status"
 JOINTS = "/lite3_sim/joint_states"
+CLOUD = "/lite3_ego/obstacle"
+INFLATED = EGO+"/grid_map/occupancy_inflate"
 
 PUBLISHERS = {"/clock": "/gazebo", TRUTH: "/gazebo", ODOM: "/gazebo", JOINTS: "/gazebo",
               STATUS: "/gazebo", PROJECTED: GROUND, GOAL: GROUND, ARRIVAL: GROUND,
@@ -41,17 +43,26 @@ def isolated():
             "requires this runner's loopback-only namespace")
 
 
-def graph(master, label):
+def publishers(task):
+    if "obstacle" in task:
+        return {**PUBLISHERS, CLOUD: GROUND, INFLATED: EGO}
+    return PUBLISHERS
+
+
+def graph(master, label, task):
     pub, sub, srv = map(dict, master.getSystemState())
     require(not any(pub.get(t) for t in FORBIDDEN) and
             not any(t.startswith("/mavros/") for t in srv), "unexpected vehicle interfaces")
-    require(not any(TRACKER in sub.get(t, []) for t in (TRUTH, GOAL, PROJECTED)),
+    require(not any(TRACKER in sub.get(t, []) for t in (TRUTH, GOAL, PROJECTED, CLOUD, INFLATED)),
             "tracker must use only odometry and planning references")
-    for topic, owner in PUBLISHERS.items():
+    consumers = dict(CONSUMERS)
+    if "obstacle" in task:
+        consumers.update({CLOUD: [EGO], INFLATED: [GROUND]})
+    for topic, owner in publishers(task).items():
         if not pub.get(topic) or BAG not in sub.get(topic, []):
             return False
         require(pub[topic] == [owner], "unexpected publisher on "+topic)
-        if not set(CONSUMERS.get(topic, ())).issubset(sub[topic]):
+        if not set(consumers.get(topic, ())).issubset(sub[topic]):
             return False
     nodes = {}
     for name in sorted(set(PUBLISHERS.values()) | {BAG}):
@@ -73,4 +84,5 @@ def graph(master, label):
 
 
 if __name__ == "__main__":
-    print(" ".join([*PUBLISHERS, *FORBIDDEN, "/rosout"]))
+    task = json.loads(Path("task.json").read_text())
+    print(" ".join([*publishers(task), *FORBIDDEN, "/rosout"]))

@@ -1,6 +1,7 @@
 """Only consumer of EGO references that can issue body commands. No goal input."""
 import csv
 import json
+import os
 import threading
 import time
 
@@ -63,7 +64,8 @@ def follow(robot, inputs, phase, writer):
     last_wall = began
     last_tick = 0.
     epoch = active = brake = mismatch = None
-    while not rospy.is_shutdown() and time.monotonic()-began < 85.:
+    budget = 175. if os.environ.get("LITE3_SCENE") == "detour" else 85.
+    while not rospy.is_shutdown() and time.monotonic()-began < budget:
         time.sleep(.002)
         pose, plan, ref = inputs.snapshot()
         now = rospy.get_time()
@@ -80,6 +82,7 @@ def follow(robot, inputs, phase, writer):
         if now-last_tick < limits.refresh_s-1e-8:
             continue
         last_tick, last_wall = now, time.monotonic()
+        require(not state.get("obstacle_steps"), "the robot touched the obstacle")
         require(state["ready"] and state["epoch"] == epoch and not state["other_contact"] and
                 abs(now-state["stamp"]) < FRESH_S and abs(now-pose.stamp) < FRESH_S,
                 "lost odometry, support, or motion driver")
