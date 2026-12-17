@@ -1,4 +1,4 @@
-"""Known static obstacle map. No online object detection or route generation."""
+"""Ground-side observers. Only the legacy --detour fixture publishes a known map."""
 from math import dist
 from pathlib import Path
 
@@ -39,29 +39,20 @@ def inflated_slice(msg, box):
             if abs(z-PLANE) < box.resolution/2}
 
 
-class ObstacleMap:
-    """Publish physical volume, wait for the original GridMap's own occupied cells."""
+class MapObserver:
     def __init__(self, task):
         self.box = read_box(task)
-        self.expected = self.box.inflated_cells()
-        self.cloud = point_cloud2.create_cloud_xyz32(Header(frame_id=FRAME), self.box.points())
-        self.pub = rospy.Publisher(ch.CLOUD, PointCloud2, queue_size=1)
         self.seen = None
         self.error = None
         self.sub = rospy.Subscriber(ch.INFLATED, PointCloud2, self.observe, queue_size=1,
                                     buff_size=1024*1024)
-        self.timer = rospy.Timer(rospy.Duration(.25), self.publish)
-
-    def publish(self, _):
-        self.cloud.header.stamp = rospy.Time.now()
-        self.pub.publish(self.cloud)
 
     def observe(self, msg):
         try:
             require(msg._connection_header["callerid"] == ch.EGO, "unexpected map publisher")
             if msg.width or self.seen is not None:
                 cells = inflated_slice(msg, self.box)
-                require(cells == self.expected, f"wrong occupied slice ({len(cells)} cells)")
+                self.validate(cells)
                 # Original PCL map has no clock stamp. Use ROS receipt time.
                 self.seen = rospy.get_time()
         except Exception as exc:
@@ -76,5 +67,53 @@ class ObstacleMap:
         require(states._connection_header["callerid"] == "/gazebo", "wrong model publisher")
         check_model(states, self.box)
         require(self.ready(), "lost native occupancy map")
-        return dict(points=self.cloud.width, occupied_cells=len(self.expected), map_receipt_s=self.seen,
-                    direct_y_m=self.box.check_direct((origin.x, origin.y), goal))
+        cells = self.cells
+        return dict(points=self.width, occupied_cells=len(cells), map_receipt_s=self.seen,
+                    direct_y_m=self.box.check_direct((origin.x, origin.y), goal, cells))
+
+
+class LiveMap(MapObserver):
+    """Read-only checks. Only live ray returns go to EGO. Never fill occluded cells."""
+    def __init__(self, task):
+        self.scan_s = None
+        self.width = 0
+        self.cells = set()
+        super().__init__(task)
+        self.scan = rospy.Subscriber(ch.LIVE, PointCloud2, self.returns, queue_size=1)
+
+    def returns(self, msg):
+        try:
+            require(msg._connection_header["callerid"] == ch.LIDAR and msg.header.frame_id == FRAME,
+                    "wrong scan source or frame")
+            if msg.width:
+                self.width = msg.width
+                self.scan_s = msg.header.stamp.to_sec()
+        except Exception as exc:
+            self.error = str(exc)
+
+    def validate(self, cells):
+        self.cells = cells
+
+    def ready(self):
+        return (super().ready() and bool(self.cells) and self.scan_s is not None and
+                abs(rospy.get_time()-self.scan_s) < 1.)
+
+
+class ObstacleMap(MapObserver):
+    """Publish physical volume, wait for the original GridMap's own occupied cells."""
+    def __init__(self, task):
+        require("lidar" not in task, "known map disabled with live lidar")
+        self.cells = None
+        super().__init__(task)
+        self.cells = self.box.inflated_cells()
+        self.cloud = point_cloud2.create_cloud_xyz32(Header(frame_id=FRAME), self.box.points())
+        self.width = self.cloud.width
+        self.pub = rospy.Publisher(ch.CLOUD, PointCloud2, queue_size=1)
+        self.timer = rospy.Timer(rospy.Duration(.25), self.publish)
+
+    def publish(self, _):
+        self.cloud.header.stamp = rospy.Time.now()
+        self.pub.publish(self.cloud)
+
+    def validate(self, cells):
+        require(cells == self.cells, f"wrong occupied slice ({len(cells)} cells)")

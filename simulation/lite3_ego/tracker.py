@@ -64,7 +64,7 @@ def follow(robot, inputs, phase, writer):
     last_wall = began
     last_tick = 0.
     epoch = active = brake = mismatch = None
-    budget = 175. if os.environ.get("LITE3_SCENE") == "detour" else 85.
+    budget = 175. if os.environ.get("LITE3_SCENE") in ("detour", "mid360") else 85.
     while not rospy.is_shutdown() and time.monotonic()-began < budget:
         time.sleep(.002)
         pose, plan, ref = inputs.snapshot()

@@ -17,7 +17,8 @@ if [[ ${1-} != --inside ]]; then
             exec /usr/bin/python3 -B -m unittest discover -v -s lite3_ego -t . ;;
         1:--run|3:--run) args=("${2-1.20}" "${3-0.30}") ;;
         1:--detour) scenario=detour; args=(--detour); wall_budget=225 ;;
-        *) echo "Usage: bash run.sh --test | --run [X Y] | --detour" >&2; exit 2 ;;
+        1:--mid360) scenario=mid360; args=(--mid360); wall_budget=225 ;;
+        *) echo "Usage: bash run.sh --test | --run [X Y] | --detour | --mid360" >&2; exit 2 ;;
     esac
     [[ $UID != 0 ]] || { echo "Use a regular user." >&2; exit 2; }
     exec 9>>"/tmp/lidardrone-disarmed-$UID.lock"
@@ -58,10 +59,20 @@ if [[ ${1-} != --inside ]]; then
         "$ws/src/planner/planner/plan_manage/src/"{ego_replan_fsm,traj_server}.cpp \
         /opt/ros/noetic/lib/libgazebo_ros_p3d.so >inputs.sha256
     readlink /proc/self/ns/{net,pid,mnt,user} >parent.ns
+    if [[ $scenario == mid360 ]]; then
+        mkdir sensors
+        cp "$here/RayClock.cc" lite3_ego/
+        cp "$sim"/sensors/{mid360.py,sensors.xml,motion_world.py} sensors/
+        sha256sum /opt/ros/noetic/lib/libgazebo_ros_block_laser.so sensors/* >>inputs.sha256
+    fi
     bash lite3_ego/run.sh --test >interface.log 2>&1 || { cat interface.log; exit 1; }
     /usr/bin/python3 -B -m lite3_ego.prepare "$r3" "${args[@]}"
     bash lite3_motion/build.sh . >build.log 2>&1 || { tail -30 build.log; exit 1; }
+    if [[ $scenario == mid360 ]]; then
+        bash lite3_ego/build_clock.sh >>build.log 2>&1 || { tail -30 build.log; exit 1; }
+    fi
     sha256sum lite3_motion/*.* lite3_motion/tests/*.py lite3_ego/*.* ./*.json ./*.launch ./*.world >source.sha256
+    if [[ $scenario == mid360 ]]; then sha256sum lidar.xml >>source.sha256; fi
     rc=0
     timeout -k 6 "$wall_budget" env -i LANG=C.UTF-8 PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin \
         HOME="$run" R3_DIR="$r3" EGO_WS="$ws" LITE3_SCENE="$scenario" PYTHONDONTWRITEBYTECODE=1 \
@@ -79,7 +90,7 @@ if [[ ${1-} != --inside ]]; then
         cat review.log
     fi
     if (( rc )); then
-        for file in instance.log stages.log gazebo.log ego.log tracker.log ground.log settle.log; do
+        for file in instance.log stages.log gazebo.log lidar.log ego.log tracker.log ground.log settle.log; do
             if [[ -f $file ]]; then echo "---- $file"; tail -10 "$file"; fi
         done
     fi
@@ -150,10 +161,14 @@ roslaunch "$PWD/planner.launch" >ego.log 2>&1 &
 planner=$!
 /usr/bin/python3 -Bu -m lite3_ego.tracker >tracker.log 2>&1 &
 export TRACK_PID=$!
+if [[ $LITE3_SCENE == mid360 ]]; then
+    /usr/bin/python3 -Bu -m lite3_ego.lidar_node >lidar.log 2>&1 &
+    export LIDAR_PID=$!
+fi
 stage=ground
 rc=0
 ground_budget=94
-if [[ $LITE3_SCENE == detour ]]; then ground_budget=185; fi
+if [[ $LITE3_SCENE != ground ]]; then ground_budget=185; fi
 timeout -k 3 "$ground_budget" /usr/bin/python3 -Bu -m lite3_ego.ground >ground.log 2>&1 || rc=$?
 echo "ground_exit=$rc" >>stages.log
 stage=close
@@ -170,6 +185,11 @@ finish "$TRACK_PID" || rc=1
 /usr/bin/python3 -B -m lite3_motion.settle >settle.log 2>&1 || rc=1
 grep -F "$PWD/libLite3Motion.so" "/proc/$GZ_PID/maps" >plugin.maps || rc=1
 grep -F "libgazebo_ros_p3d.so" "/proc/$GZ_PID/maps" >>plugin.maps || rc=1
+if [[ $LITE3_SCENE == mid360 ]]; then
+    grep -F "libgazebo_ros_block_laser.so" "/proc/$GZ_PID/maps" >>plugin.maps || rc=1
+    grep -F "$PWD/libLite3RayClock.so" "/proc/$GZ_PID/maps" >>plugin.maps || rc=1
+    finish "$LIDAR_PID" || rc=1
+fi
 finish "$BAG_PID" || rc=1
 finish "$planner" || rc=1
 finish "$GZ_PID" || rc=1

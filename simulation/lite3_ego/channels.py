@@ -25,6 +25,11 @@ STATUS = "/lite3_sim/motion_status"
 JOINTS = "/lite3_sim/joint_states"
 CLOUD = "/lite3_ego/obstacle"
 INFLATED = EGO+"/grid_map/occupancy_inflate"
+LIDAR = "/lite3_mid360"
+RAW = "/lite3_ego/mid360/raw"
+TIMING = "/lite3_ego/mid360/time"
+HITS = "/lite3_ego/mid360/points"
+LIVE = "/lite3_ego/mid360/world"
 
 PUBLISHERS = {"/clock": "/gazebo", TRUTH: "/gazebo", ODOM: "/gazebo", JOINTS: "/gazebo",
               STATUS: "/gazebo", PROJECTED: GROUND, GOAL: GROUND, ARRIVAL: GROUND,
@@ -44,19 +49,42 @@ def isolated():
 
 
 def publishers(task):
+    if "lidar" in task:
+        return {**PUBLISHERS, RAW: "/gazebo", TIMING: "/gazebo", HITS: LIDAR, LIVE: LIDAR, INFLATED: EGO}
     if "obstacle" in task:
         return {**PUBLISHERS, CLOUD: GROUND, INFLATED: EGO}
     return PUBLISHERS
+
+
+def recording_inputs(master, topics):
+    """Check actual TCPROS connections. Subscriber registration alone can precede data."""
+    _, sub, _ = master.getSystemState()
+    listeners = dict(sub)
+    if not all(BAG in listeners.get(t, []) for t in topics):
+        return False
+    recorder = xmlrpc.client.ServerProxy(master.lookupNode(BAG))
+    code, _, links = recorder.getBusInfo(LIDAR)
+    require(code == 1, "failed to query recorder")
+    connected = {row[4] for row in links if row[2] == "i" and row[5]}
+    return topics <= connected
 
 
 def graph(master, label, task):
     pub, sub, srv = map(dict, master.getSystemState())
     require(not any(pub.get(t) for t in FORBIDDEN) and
             not any(t.startswith("/mavros/") for t in srv), "unexpected vehicle interfaces")
-    require(not any(TRACKER in sub.get(t, []) for t in (TRUTH, GOAL, PROJECTED, CLOUD, INFLATED)),
+    hidden = (TRUTH, GOAL, PROJECTED, CLOUD, INFLATED, RAW, TIMING, HITS, LIVE)
+    require(not any(TRACKER in sub.get(t, []) for t in hidden),
             "tracker must use only odometry and planning references")
     consumers = dict(CONSUMERS)
-    if "obstacle" in task:
+    if "lidar" in task:
+        require(not pub.get(CLOUD) and EGO not in sub.get(CLOUD, []), "static map must be disconnected")
+        require(not any(LIDAR in clients for topic, clients in sub.items()
+                        if topic not in (RAW, TIMING, ODOM, "/clock", "/rosout")),
+                "lidar node may only use raw scans, sensor timing and odometry")
+        consumers.update({ODOM: [GROUND, TRACKER, LIDAR], RAW: [LIDAR], TIMING: [LIDAR],
+                          LIVE: [EGO, GROUND], INFLATED: [GROUND]})
+    elif "obstacle" in task:
         consumers.update({CLOUD: [EGO], INFLATED: [GROUND]})
     for topic, owner in publishers(task).items():
         if not pub.get(topic) or BAG not in sub.get(topic, []):
@@ -65,7 +93,7 @@ def graph(master, label, task):
         if not set(consumers.get(topic, ())).issubset(sub[topic]):
             return False
     nodes = {}
-    for name in sorted(set(PUBLISHERS.values()) | {BAG}):
+    for name in sorted(set(publishers(task).values()) | {BAG}):
         uri = master.lookupNode(name)
         pid = xmlrpc.client.ServerProxy(uri).getPid(GROUND)[2]
         nodes[name] = dict(pid=pid, uri=uri, net=os.readlink(f"/proc/{pid}/ns/net"),
@@ -76,6 +104,8 @@ def graph(master, label, task):
             nodes[GROUND]["pid"] == os.getpid() and len({n["net"] for n in nodes.values()}) == 1,
             "wrong simulation processes")
     lib = Path(os.environ["EGO_WS"])/"devel/lib/ego_planner"
+    if "lidar" in task:
+        require(nodes[LIDAR]["pid"] == int(os.environ["LIDAR_PID"]), "wrong lidar process")
     for name, binary in ((EGO, "ego_planner_node"), (SERVER, "traj_server")):
         require(Path(nodes[name]["exe"]) == (lib/binary).resolve(), "wrong binary for "+name)
     Path("graph-"+label+".json").write_text(json.dumps(
@@ -85,4 +115,5 @@ def graph(master, label, task):
 
 if __name__ == "__main__":
     task = json.loads(Path("task.json").read_text())
-    print(" ".join([*publishers(task), *FORBIDDEN, "/rosout"]))
+    extra = [CLOUD] if "lidar" in task else []
+    print(" ".join([*publishers(task), *extra, *FORBIDDEN, "/rosout"]))

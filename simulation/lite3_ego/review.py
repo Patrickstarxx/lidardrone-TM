@@ -14,6 +14,7 @@ from lite3_motion.motion import LIMITS, limit
 from lite3_motion.review import JOINT_KEYS, read_physics
 from . import channels as ch
 from .review_detour import DetourEvidence
+from .review_lidar import LidarEvidence
 from .control import (FRAME, FRESH_S, PLANE, Plan, Pose, Reference, body_command, complete,
                       require, xyz, yaw_of)
 
@@ -77,8 +78,8 @@ def read_bag(phys, owners, detour):
                 i = msg.name.index("lite3")
                 p, v = msg.pose[i], msg.twist[i]
                 truth.append((t, *xyz(p.position), yaw_of(p.orientation), *xyz(v.linear), *xyz(v.angular)))
-            elif topic in (ch.CLOUD, ch.INFLATED):
-                require(detour, "unexpected obstacle source")
+            elif topic in (ch.CLOUD, ch.INFLATED, ch.RAW, ch.TIMING, ch.HITS, ch.LIVE):
+                require(detour and topic in owners, "unexpected obstacle source "+topic)
                 detour.cloud(topic, msg, t)
             elif topic == ch.GOAL:
                 require(msg.header.frame_id == FRAME, "goal frame")
@@ -93,6 +94,8 @@ def read_bag(phys, owners, detour):
                 samples.append((ref.stamp, ref.traj_id, *xyz(msg.position), *xyz(msg.velocity),
                                 *xyz(msg.acceleration), ref.yaw))
             elif topic == ch.ODOM:
+                if ch.RAW in owners:
+                    detour.odometry(msg)
                 pose = Pose.read(msg)
                 odoms[pose.stamp] = pose
             elif topic == ch.PROJECTED:
@@ -189,7 +192,8 @@ def main():
     cfg = json.loads(Path("settings.json").read_text())
     events = [json.loads(line) for line in Path("events.jsonl").read_text().splitlines()]
     phys = read_physics(Path("physics.csv"))
-    detour = DetourEvidence(task) if "obstacle" in task else None
+    evidence = LidarEvidence if "lidar" in task else DetourEvidence
+    detour = evidence(task) if "obstacle" in task else None
     counts, plans, refs, odoms, commands, phases, goals, arrived, truth = read_bag(
         phys, ch.publishers(task), detour)
     dispatch = ["NOT_ARRIVED", "GOAL", "ARRIVED"]
@@ -246,7 +250,7 @@ def main():
     if detour:
         result["detour"] = detour.verify(phys, refs, segment, task, goal_s, true_s)
         result["detour"].update(detour.original_plans(plans, sample))
-        result["result"] = "LITE3_EGO_DETOUR_PASS"
+        result["result"] = "LITE3_MID360_PASS" if "lidar" in task else "LITE3_EGO_DETOUR_PASS"
     save("review.json", result)
     print(result["result"], "trajectories", len(plans), "control calls", used,
           "travel", round(travel, 3), "m", "feedback", arrived)

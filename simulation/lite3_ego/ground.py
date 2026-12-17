@@ -15,7 +15,7 @@ from tf.transformations import quaternion_matrix
 from . import channels as ch
 from .arrival import confirm, stopped
 from .control import FRAME, FRESH_S, PLANE, Pose, require, xyz
-from .obstacle_map import ObstacleMap
+from .obstacle_map import LiveMap, ObstacleMap
 
 
 def event(name, **fields):
@@ -50,7 +50,8 @@ class Ground:
         self.master = rosgraph.Master(ch.GROUND)
         self.pose = self.state = self.phase = self.error = None
         self.saw_motion = False
-        self.obstacle = ObstacleMap(self.task) if "obstacle" in self.task else None
+        observer = LiveMap if "lidar" in self.task else ObstacleMap
+        self.obstacle = observer(self.task) if "obstacle" in self.task else None
         self.projected = rospy.Publisher(ch.PROJECTED, Odometry, queue_size=3)
         self.goal = rospy.Publisher(ch.GOAL, PoseStamped, queue_size=1)
         self.arrived = rospy.Publisher(ch.ARRIVAL, Bool, queue_size=2, latch=False)
@@ -95,6 +96,7 @@ class Ground:
                         stopped(self.state, self.task), "motion before dispatch")
                 return
             time.sleep(.04)
+        Path("graph-timeout.json").write_text(json.dumps(self.master.getSystemState(), indent=2))
         raise TimeoutError("ground graph, odometry or supported stance unavailable")
 
     def current(self):

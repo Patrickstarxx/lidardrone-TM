@@ -11,7 +11,7 @@ MODEL = "parcel_block"
 
 
 def add_block(scene):
-    """The collision element is the source of the map. No intermediate goal is added."""
+    """Place the same physical solid in both detour scenarios. No intermediate goal."""
     block = ET.fromstring("""
     <model name="parcel_block">
       <static>true</static>
@@ -80,17 +80,21 @@ class Box:
         return {(i+di, j+dj) for i, j in raw for di in range(-step, step+1)
                 for dj in range(-step, step+1)}
 
-    def check_direct(self, start, goal):
-        """Both ends free, but their straight line enters the interior of the solid."""
+    def check_direct(self, start, goal, cells=None):
+        """The straight route intersects both the physical box and the planner map."""
         x0, x1 = self.bounds(0)
         y0, y1 = self.bounds(1)
         z0, z1 = self.bounds(2)
         require(start[0] < x0 < x1 < goal[0] and z0 < PLANE < z1, "obstacle not between endpoints")
         u = (self.center[0]-start[0])/(goal[0]-start[0])
         cross = start[1]+u*(goal[1]-start[1])
-        cells = self.inflated_cells()
+        if cells is None:
+            cells = self.inflated_cells()
         require(y0 < cross < y1 and self.cell(*start[:2]) not in cells and
                 self.cell(*goal[:2]) not in cells, "direct route unblocked or endpoint occupied")
+        steps = ceil((goal[0]-start[0])*4/self.resolution)
+        require(any(self.cell(*(a+(b-a)*i/steps for a, b in zip(start[:2], goal[:2]))) in cells
+                    for i in range(1, steps)), "native occupancy does not block direct route")
         return cross
 
     def span_counts(self, plan):

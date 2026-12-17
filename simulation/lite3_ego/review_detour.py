@@ -1,4 +1,4 @@
-"""Extra checks for --detour. Only observes the recorded bag and the 1 ms physics log."""
+"""Checks for both detours. Only observes the recorded bag and the 1 ms physics log."""
 import csv
 from hashlib import sha256
 from math import ceil
@@ -10,34 +10,13 @@ from .control import FRAME, PLANE, require
 from .obstacle_map import check_model, inflated_slice, read_box
 
 
-class DetourEvidence:
+class PassageEvidence:
     def __init__(self, task):
         self.box = read_box(task)
-        self.points = {tuple(round(v, 5) for v in xyz) for xyz in self.box.points()}
-        self.expected = self.box.inflated_cells()
         self.cells = None
         self.history = []
-        self.sources = {ch.CLOUD: [], ch.INFLATED: []}
-        self.checked = set()
-
-    def cloud(self, topic, msg, stamp):
-        if msg.width == 0:
-            require(topic == ch.INFLATED and not self.sources[topic], "unexpected empty map")
-            return
-        require(msg.header.frame_id == FRAME, "wrong cloud frame")
-        digest = sha256(msg.data).hexdigest()
-        if (topic, digest) not in self.checked:
-            if topic == ch.CLOUD:
-                points = point_cloud2.read_points(msg, field_names=("x", "y", "z"))
-                raw = {tuple(round(v, 5) for v in xyz) for xyz in points}
-                require(raw == self.points and len(raw) == msg.width*msg.height,
-                        "cloud not from physical collision geometry")
-            else:
-                self.cells = inflated_slice(msg, self.box)
-                require(self.cells == self.expected, "unexpected EGO occupied cells")
-            self.checked.add((topic, digest))
-        self.sources[topic].append(stamp)
-        self.history.append((stamp, topic, msg.width*msg.height, digest))
+        self.source = ch.LIVE if "lidar" in task else ch.CLOUD
+        self.sources = {self.source: [], ch.INFLATED: []}
 
     def model(self, msg):
         check_model(msg, self.box)
@@ -65,10 +44,10 @@ class DetourEvidence:
             require(stamps and stamps[0] < start and stamps[-1] > end-1., "map coverage "+topic)
             require(all(b-a < 1. for a, b in zip(stamps, stamps[1:]) if a < end),
                     "map interruption "+topic)
-        require(self.sources[ch.CLOUD][0] <= self.sources[ch.INFLATED][0], "map before its source")
+        require(self.sources[self.source][0] <= self.sources[ch.INFLATED][0], "map before its source")
         require("obstacle_steps" in phys.dtype.names and not phys["obstacle_steps"].any(),
                 "missing contact observer or physical collision")
-        direct = self.box.check_direct(truth[0, 1:4], task["goal"])
+        direct = self.box.check_direct(truth[0, 1:4], task["goal"], self.cells)
         planned = self.box.passage((r.stamp, r.x, r.y, PLANE) for r in samples.values())
         actual = self.box.passage(truth[:, :4])
         active = phys[(phys["t"] >= start) & (phys["t"] <= end)]
@@ -86,3 +65,30 @@ class DetourEvidence:
         return dict(direct_line_y_at_block_m=direct, cloud_points=len(self.points),
                     native_occupied_xy_cells=len(self.cells), map_ready_s=self.sources[ch.INFLATED][0],
                     trajectory=planned, gazebo=actual, physics=steps, obstacle_contact_steps=0)
+
+
+class DetourEvidence(PassageEvidence):
+    def __init__(self, task):
+        super().__init__(task)
+        self.points = {tuple(round(v, 5) for v in xyz) for xyz in self.box.points()}
+        self.expected = self.box.inflated_cells()
+        self.checked = set()
+
+    def cloud(self, topic, msg, stamp):
+        if msg.width == 0:
+            require(topic == ch.INFLATED and not self.sources[topic], "unexpected empty map")
+            return
+        require(msg.header.frame_id == FRAME, "wrong cloud frame")
+        digest = sha256(msg.data).hexdigest()
+        if (topic, digest) not in self.checked:
+            if topic == ch.CLOUD:
+                points = point_cloud2.read_points(msg, field_names=("x", "y", "z"))
+                raw = {tuple(round(v, 5) for v in xyz) for xyz in points}
+                require(raw == self.points and len(raw) == msg.width*msg.height,
+                        "cloud not from physical collision geometry")
+            else:
+                self.cells = inflated_slice(msg, self.box)
+                require(self.cells == self.expected, "unexpected EGO occupied cells")
+            self.checked.add((topic, digest))
+        self.sources[topic].append(stamp)
+        self.history.append((stamp, topic, msg.width*msg.height, digest))
